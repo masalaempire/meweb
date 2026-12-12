@@ -94,13 +94,19 @@ const mute = panel.querySelector('.mute');
 let audio, master, glide, muted = false;
 try { muted = localStorage.getItem('knot-muted') === 'true'; } catch {}
 function updateMute() {
-  mute.textContent = muted ? '[ unmute ]' : '[ mute ]';
-  mute.setAttribute('aria-label', muted ? 'Unmute sculpture' : 'Mute sculpture');
-  if (master) master.gain.setTargetAtTime(muted ? 0 : .105, audio.currentTime, .008);
+  const blocked = !muted && audio?.state === 'suspended';
+  const action = muted ? 'unmute' : blocked ? 'enable sound' : 'mute';
+  mute.textContent = '[ ' + action + ' ]';
+  mute.setAttribute('aria-label', blocked ? 'Enable sound' : muted ? 'Unmute sculpture' : 'Mute sculpture');
 }
-updateMute();
+
 mute.addEventListener('click', () => {
+  if (!muted && audio?.state === 'suspended') {
+    pluck();
+    return;
+  }
   muted = !muted;
+  if (master) master.gain.setTargetAtTime(muted ? 0 : .105, audio.currentTime, .018);
   updateMute();
   try { localStorage.setItem('knot-muted', String(muted)); } catch {}
   if (muted) quiet();
@@ -115,19 +121,22 @@ function unlock() {
     master.gain.value = .105;
     master.connect(audio.destination);
     audio.addEventListener('statechange', () => {
+      updateMute();
       if (audio.state === 'running' && cursor.active && !drag) hoverSound(0, 0);
     });
   }
-  if (audio.state === 'suspended') audio.resume().catch(() => {});
+  if (audio.state === 'suspended') audio.resume().catch(updateMute);
   return true;
 }
 
-// Some browsers require an explicit gesture before Web Audio can play.
+// Prepare the graph before the pointer enters. If autoplay is blocked,
+// resume on the first gesture without requiring a shape change.
 function enableSound(e) {
-  if (e.isTrusted && !muted && audio?.state !== 'running') unlock();
+  if (e.isTrusted && e.target !== mute && audio?.state !== 'running') unlock();
 }
-document.addEventListener('pointerdown', enableSound, true);
-document.addEventListener('keydown', enableSound, true);
+for (const event of ['pointerdown', 'pointerup', 'keydown', 'click']) {
+  document.addEventListener(event, enableSound, true);
+}
 
 // A soft fundamental with a little second harmonic and a detuned overtone.
 function voice(hz) {
@@ -160,7 +169,7 @@ function pluck() {
   const base = 116 + Math.random()*78;
   const note = voice(base * (1.6 + Math.random()));
   note.volume.setValueAtTime(0, t);
-  note.volume.linearRampToValueAtTime(.85, t + .009);
+  note.volume.linearRampToValueAtTime(.66, t + .028);
   note.volume.exponentialRampToValueAtTime(.0001, t + .44);
   note.bend(base * .72, t, .033);
   note.bend(base * (1.2 + Math.random()*.65), t + .067, .035);
@@ -196,22 +205,26 @@ function hoverSound(dx, dy) {
   }
 }
 
+// Reuse the same oscillators across the hover-to-drag transition.
+// Only set targets at the current time so an in-flight fade stays continuous.
+let releaseTimer;
 function turnSound(dx, dy) {
-  if (muted || !audio) return;
+  if (muted || audio?.state !== 'running') return;
   const t = audio.currentTime;
-  glide ??= voice(150);
   const speed = Math.min(1, hypot(dx,dy)/24);
-  glide.bend(125 + 120*speed + 26*sin(yaw*4 + pitch*3), t, .028);
-  glide.volume.cancelScheduledValues(t);
-  glide.volume.setTargetAtTime(.18 + .36*speed, t, .023);
-  glide.volume.setTargetAtTime(0, t + .055, .045);
+  glide ??= voice(150);
+  glide.bend(125 + 120*speed + 26*sin(yaw*4 + pitch*3), t, .045);
+  glide.volume.setTargetAtTime(.14 + .29*speed, t, .04);
+  clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(quiet, 85);
 }
 function quiet() {
+  clearTimeout(releaseTimer);
   if (!glide) return;
   const t = audio.currentTime;
-  glide.volume.cancelScheduledValues(t);
-  glide.volume.setTargetAtTime(0, t, .025);
-  glide.stop(t + .16);
+  glide.volume.setTargetAtTime(0, t, .045);
+  // Stop only after the tail has decayed by more than 90 dB.
+  glide.stop(t + .5);
   glide = null;
 }
 window.addEventListener('blur', quiet);
@@ -321,7 +334,8 @@ function tick(time) {
 
 button.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button !== 0) return;
-  releaseDots();
+  cursor.active = false;
+  schedule();
   unlock();
   button.setPointerCapture(e.pointerId);
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -343,6 +357,8 @@ button.addEventListener('pointermove', e => {
   schedule();
 });
 button.addEventListener('lostpointercapture', () => {
+  // Capture release can synthesize another pointerenter over the canvas.
+  lastHover = performance.now();
   quiet();
   drag = null;
   schedule();
@@ -377,6 +393,8 @@ new IntersectionObserver(([entry]) => {
   schedule();
 }).observe(canvas);
 panel.hidden = false;
+unlock();
+updateMute();
 new ResizeObserver(() => {
   canvas.width = canvas.height = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 3));
   draw();
