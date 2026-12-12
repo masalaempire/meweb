@@ -62,3 +62,38 @@ figcaption { margin-top: .5rem; }
   .masthead nav div { display: inline-block; }
   .index-category { white-space: normal; }
 }
+
+/* Keep the reading measure fixed while giving the figures their own space. */
+@media (min-width: 58rem) {
+  .document:has(.detail-page) { max-width: none; }
+  .detail-page {
+    display: grid;
+    grid-template-columns: 30rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(3rem, 6vw, 8rem);
+    align-items: start;
+  }
+  .project-heading, .project-notes, .project-bottom { grid-column: 1; }
+  .detail-figure {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    width: min(100%, 42rem);
+    justify-self: center;
+  }
+  .detail-figure:has(.lumo) { max-width: 15rem; }
+}
+
+@media (min-width: 58rem) {
+  .detail-page:has(.secondary-figure) {
+    grid-template-rows: auto 1fr auto;
+  }
+  .detail-page:has(.secondary-figure) .detail-figure {
+    grid-row: 1;
+    width: min(85%, 30rem);
+    justify-self: start;
+  }
+  .detail-page:has(.secondary-figure) .secondary-figure {
+    grid-row: 2 / 4;
+    justify-self: end;
+  }
+}
