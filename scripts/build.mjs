@@ -17,7 +17,7 @@ function render(projects) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${e(title)} — ${name}</title>
+<title>${e(title.toLowerCase())}</title>
 <meta name="description" content="${e(description)}">
 <meta name="theme-color" content="#f7f7f8">
 <link rel="icon" href="${prefix}favicon.ico">
@@ -64,7 +64,7 @@ function render(projects) {
 <ul class="project-index">${featured.map(row).join("\n")}</ul>
 <section class="other-work" aria-labelledby="other-heading"><div class="section-heading"><h2 id="other-heading">Other work</h2>${link("Ongoing projects on GitHub","https://github.com/masalaempire")}</div><ul class="project-index">${projects.filter(p=>!p.featured).map(row).join("\n")}</ul></section>
 ${bio}`);
- files["projects.html"]=shell("Project index","All projects by Simon.",`<header class="work-heading"><div><h1>Project index</h1><p>Apps, websites &amp; games.</p></div>${link("View gallery","index.html")}</header><ul class="project-index full-index">${projects.map(row).join("\n")}</ul><p class="index-note">New work and updates on ${link("GitHub","https://github.com/masalaempire")}.</p>`,{type:"index-page"});
+ files["projects.html"]=shell("projects","All projects by Simon.",`<header class="work-heading"><div><h1>Project index</h1><p>Apps, websites &amp; games.</p></div>${link("View gallery","index.html")}</header><ul class="project-index full-index">${projects.map(row).join("\n")}</ul><p class="index-note">New work and updates on ${link("GitHub","https://github.com/masalaempire")}.</p>`,{type:"index-page"});
  files["about.html"]=shell("About","A little about Simon.",`<header class="simple-heading"><h1>About</h1></header><div class="short-copy"><p class="lead">I’m Simon, also known as SimonLM. I’m a student interested in computer science and design.</p><p>I make apps, websites, and games. I write C++ for competitive programming and Swift for Mac apps.</p><p>Outside that, I play piano, listen to records, and play Elite Dangerous. I like spare, industrial design.</p><p class="pronouns">He / they.</p>${link("See my projects","index.html")}</div>`,{active:"about",type:"secondary-page"});
  files["contact.html"]=shell("Contact","Email and social links for Simon.",`<header class="simple-heading"><h1>Contact</h1></header>${link("simonlm@simonlm.one",email)}<ul class="social-links">${socials.map(([name,url,handle])=>`<li>${link(name,url)} <span class="handle">${e(handle)}</span></li>`).join("\n")}</ul>`,{active:"contact",type:"secondary-page"});
  featured.forEach((p,i)=>{

@@ -30,6 +30,12 @@ a:focus-visible { outline: 1px solid; outline-offset: 2px; }
   margin-bottom: 6.3125rem;
 }
 .name::after { content: ""; display: inline-block; width: 1ch; height: 1.1em; margin-left: 1ch; vertical-align: -.15em; background: currentColor; }
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .name::after { animation: cursor-blink 1.1s steps(1, end) infinite; }
+}
 .masthead nav { text-align: right; flex: none; }
 .document { max-width: 30rem; }
 h1, h2 {

@@ -89,7 +89,7 @@ const cursor = { x: 0, y: 0, strength: 0, active: false };
 const phase = Float32Array.from({ length: current.length / 6 }, () => Math.random() * 2 * PI);
 let flow = 0;
 
-// One short-lived voice for taps and one continuously bent voice while dragging.
+// Hover and drag share a low pitch bend. Shape changes have a separate chime.
 const mute = panel.querySelector('.mute');
 let audio, master, glide, muted = false;
 try { muted = localStorage.getItem('knot-muted') === 'true'; } catch {}
@@ -103,7 +103,8 @@ mute.addEventListener('click', () => {
   muted = !muted;
   updateMute();
   try { localStorage.setItem('knot-muted', String(muted)); } catch {}
-  if (!muted) pluck();
+  if (muted) quiet();
+  else pluck();
 });
 
 function unlock() {
@@ -113,10 +114,20 @@ function unlock() {
     master = audio.createGain();
     master.gain.value = .105;
     master.connect(audio.destination);
+    audio.addEventListener('statechange', () => {
+      if (audio.state === 'running' && cursor.active && !drag) hoverSound(0, 0);
+    });
   }
   if (audio.state === 'suspended') audio.resume().catch(() => {});
   return true;
 }
+
+// Some browsers require an explicit gesture before Web Audio can play.
+function enableSound(e) {
+  if (e.isTrusted && !muted && audio?.state !== 'running') unlock();
+}
+document.addEventListener('pointerdown', enableSound, true);
+document.addEventListener('keydown', enableSound, true);
 
 // A soft fundamental with a little second harmonic and a detuned overtone.
 function voice(hz) {
@@ -157,6 +168,34 @@ function pluck() {
   note.stop(t + .46);
 }
 
+// Stagger three bright, inharmonic notes through the shape transition.
+function reshapeSound() {
+  if (!unlock()) return;
+  const root = [330, 392, 294, 440, 349, 262, 415, 311][index];
+  const now = audio.currentTime;
+  for (const [i, ratio] of [1, 1.51, 2.04].entries()) {
+    const t = now + i * .082;
+    const note = voice(root * ratio * .87);
+    note.volume.setValueAtTime(0, t);
+    note.volume.linearRampToValueAtTime(.39 - i*.06, t + .012);
+    note.volume.exponentialRampToValueAtTime(.0001, t + .56);
+    note.bend(root * ratio, t, .016);
+    note.stop(t + .58);
+  }
+}
+
+let lastHover = -Infinity;
+function hoverSound(dx, dy) {
+  // Never queue stale hover sounds while the browser is blocking playback.
+  if (muted || audio?.state !== 'running' || performance.now() - lastHover < 320) return;
+  if (!dx && !dy) {
+    lastHover = performance.now();
+    pluck();
+  } else {
+    turnSound(dx, dy);
+  }
+}
+
 function turnSound(dx, dy) {
   if (muted || !audio) return;
   const t = audio.currentTime;
@@ -184,13 +223,21 @@ updateLabel();
 
 function pointAt(e) {
   if (e.pointerType === 'touch' || drag) return;
+  const entering = !cursor.active;
+  const oldX = cursor.x, oldY = cursor.y;
   const rect = canvas.getBoundingClientRect();
   cursor.x = (e.clientX - rect.left) * 500 / rect.width - 250;
   cursor.y = (e.clientY - rect.top) * 500 / rect.height - 250;
   cursor.active = true;
   schedule();
+  if (entering) {
+    if (unlock()) hoverSound(0, 0);
+  } else if (cursor.x !== oldX || cursor.y !== oldY) {
+    hoverSound(cursor.x - oldX, cursor.y - oldY);
+  }
 }
 function releaseDots() {
+  if (cursor.active) quiet();
   cursor.active = false;
   schedule();
 }
@@ -305,8 +352,9 @@ button.addEventListener('click', e => {
   start = { points: current.slice(), time: performance.now() };
   index = (index + 1) % knots.length;
   updateLabel();
-  pluck();
   schedule();
+  lastHover = performance.now();
+  reshapeSound();
 });
 button.addEventListener('keydown', e => {
   const steps = {ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0]};
