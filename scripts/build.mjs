@@ -26,7 +26,7 @@ function render(projects) {
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="layout">
 <header class="masthead">
-<div><a class="name" href="${prefix}index.html">SimonLM / Qian</a>
+<div><a class="name" href="${prefix}index.html">SimonLM / Simon Qian</a>
 <p>Apps, websites &amp; games.</p></div>
 <nav aria-label="Main navigation">
 <div>[ <a href="${prefix}index.html#projects"${active==="work"?' aria-current="page"':""}>Projects</a> ]</div>
