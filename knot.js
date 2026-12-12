@@ -1,9 +1,10 @@
 // Sample a tube around each closed curve. Matching point counts let us
 // interpolate between knots without loading meshes or running a physics loop.
-const button = document.querySelector('.knot');
+const panel = document.querySelector('.knot');
+const button = panel.querySelector('.sculpture');
 const canvas = button.querySelector('canvas');
 const ctx = canvas.getContext('2d');
-const label = button.querySelector('[aria-live]');
+const label = panel.querySelector('[aria-live]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const { sin, cos, hypot, PI } = Math;
 
@@ -27,10 +28,55 @@ function tube(curve, radius) {
   return new Float32Array(points);
 }
 
+// A 144 x 72 grid matches the tube's 10,368 particles. The cross product
+// of the two tangents gives the outward normal used by the dot renderer.
+function surface(sample) {
+  const points = [];
+  for (let i = 0; i < 144; i++) {
+    const u = 2*PI*i/144;
+    for (let j = 0; j < 72; j++) {
+      const v = (j+.5)/72;
+      const p = sample(u, v);
+      const [a,b,c] = sample(u+.0001,v).map((n,k) => n-p[k]);
+      const [d,e,f] = sample(u,v+.0001).map((n,k) => n-p[k]);
+      const normal = [b*f-c*e, c*d-a*f, a*e-b*d];
+      const length = hypot(...normal);
+      points.push(...p, ...normal.map(n => n/length));
+    }
+  }
+  return new Float32Array(points);
+}
+
+function sphere(u, v) {
+  const latitude = PI*(v-.5);
+  return [cos(latitude)*cos(u), cos(latitude)*sin(u), sin(latitude)];
+}
+
 const knots = [
   tube(t => [sin(t) + 2*sin(2*t), cos(t) - 2*cos(2*t), -sin(3*t)], .58),
+  // Fluted globe
+  surface((u,v) => {
+    const radius = 2.65 + .52*cos(7*u + 8*v)*sin(PI*v)**2;
+    return sphere(u,v).map(x => x*radius);
+  }),
+
   tube(t => [2.45*cos(t), 2.45*sin(t), 1.3*sin(4*t)], .64),
-  tube(t => [(2 + cos(5*t))*cos(2*t), (2 + cos(5*t))*sin(2*t), sin(5*t)], .42)
+  tube(t => [(2 + cos(5*t))*cos(2*t), (2 + cos(5*t))*sin(2*t), sin(5*t)], .42),
+  tube(t => [2.75*sin(t), 1.65*sin(2*t), 1.2*cos(t)], .62),
+  // Rounded cube
+  surface((u,v) => {
+    const p = sphere(u,v);
+    const norm = (p[0]**8 + p[1]**8 + p[2]**8)**(1/8);
+    return p.map(x => x*2.22/norm);
+  }),
+  // Five-petal rosette
+  tube(t => [(2+.88*cos(5*t))*cos(t), (2+.88*cos(5*t))*sin(t), .7*sin(5*t)], .4),
+  // A torus with a twisting elliptical cross-section
+  surface((u,v) => {
+    const a = 1.26*cos(2*PI*v), b = .42*sin(2*PI*v);
+    const radius = 2.06 + a*cos(2*u) - b*sin(2*u);
+    return [radius*cos(u), radius*sin(u), a*sin(2*u) + b*cos(2*u)];
+  })
 ];
 const current = knots[0].slice();
 let index = 0, yaw = -.24, pitch = .36;
@@ -42,6 +88,99 @@ const cursor = { x: 0, y: 0, strength: 0, active: false };
 // Each dot keeps its own phase across frames and shape changes.
 const phase = Float32Array.from({ length: current.length / 6 }, () => Math.random() * 2 * PI);
 let flow = 0;
+
+// One short-lived voice for taps and one continuously bent voice while dragging.
+const mute = panel.querySelector('.mute');
+let audio, master, glide, muted = false;
+try { muted = localStorage.getItem('knot-muted') === 'true'; } catch {}
+function updateMute() {
+  mute.textContent = muted ? '[ unmute ]' : '[ mute ]';
+  mute.setAttribute('aria-label', muted ? 'Unmute sculpture' : 'Mute sculpture');
+  if (master) master.gain.setTargetAtTime(muted ? 0 : .105, audio.currentTime, .008);
+}
+updateMute();
+mute.addEventListener('click', () => {
+  muted = !muted;
+  updateMute();
+  try { localStorage.setItem('knot-muted', String(muted)); } catch {}
+  if (!muted) pluck();
+});
+
+function unlock() {
+  if (muted || !window.AudioContext) return false;
+  if (!audio) {
+    audio = new AudioContext();
+    master = audio.createGain();
+    master.gain.value = .105;
+    master.connect(audio.destination);
+  }
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+  return true;
+}
+
+// A soft fundamental with a little second harmonic and a detuned overtone.
+function voice(hz) {
+  const gain = audio.createGain();
+  gain.gain.value = 0;
+  gain.connect(master);
+  const sources = [1, 2, 3.03].map((ratio, i) => {
+    const osc = audio.createOscillator();
+    const level = audio.createGain();
+    level.gain.value = [1, .23, .08][i];
+    osc.frequency.value = hz * ratio;
+    osc.connect(level).connect(gain);
+    osc.start();
+    return { osc, ratio };
+  });
+  return {
+    volume: gain.gain,
+    bend(target, time, speed) {
+      for (const {osc, ratio} of sources) osc.frequency.setTargetAtTime(target * ratio, time, speed);
+    },
+    stop(time) {
+      for (const {osc} of sources) osc.stop(time);
+    }
+  };
+}
+
+function pluck() {
+  if (!unlock()) return;
+  const t = audio.currentTime;
+  const base = 116 + Math.random()*78;
+  const note = voice(base * (1.6 + Math.random()));
+  note.volume.setValueAtTime(0, t);
+  note.volume.linearRampToValueAtTime(.85, t + .009);
+  note.volume.exponentialRampToValueAtTime(.0001, t + .44);
+  note.bend(base * .72, t, .033);
+  note.bend(base * (1.2 + Math.random()*.65), t + .067, .035);
+  note.bend(base * .85, t + .15, .046);
+  note.stop(t + .46);
+}
+
+function turnSound(dx, dy) {
+  if (muted || !audio) return;
+  const t = audio.currentTime;
+  glide ??= voice(150);
+  const speed = Math.min(1, hypot(dx,dy)/24);
+  glide.bend(125 + 120*speed + 26*sin(yaw*4 + pitch*3), t, .028);
+  glide.volume.cancelScheduledValues(t);
+  glide.volume.setTargetAtTime(.18 + .36*speed, t, .023);
+  glide.volume.setTargetAtTime(0, t + .055, .045);
+}
+function quiet() {
+  if (!glide) return;
+  const t = audio.currentTime;
+  glide.volume.cancelScheduledValues(t);
+  glide.volume.setTargetAtTime(0, t, .025);
+  glide.stop(t + .16);
+  glide = null;
+}
+window.addEventListener('blur', quiet);
+
+function updateLabel() {
+  label.textContent = [index + 1, knots.length].map(n => String(n).padStart(2,'0')).join('/');
+}
+updateLabel();
 
 function pointAt(e) {
   if (e.pointerType === 'touch' || drag) return;
@@ -136,6 +275,7 @@ function tick(time) {
 button.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button !== 0) return;
   releaseDots();
+  unlock();
   button.setPointerCapture(e.pointerId);
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
   moved = false;
@@ -146,6 +286,7 @@ button.addEventListener('pointermove', e => {
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!moved && hypot(dx, dy) < 5) return;
   moved = true;
+  turnSound(dx,dy);
   drag.x = e.clientX;
   drag.y = e.clientY;
   vx = dx * .009;
@@ -155,6 +296,7 @@ button.addEventListener('pointermove', e => {
   schedule();
 });
 button.addEventListener('lostpointercapture', () => {
+  quiet();
   drag = null;
   schedule();
 });
@@ -162,7 +304,8 @@ button.addEventListener('click', e => {
   if (moved && e.detail) return;
   start = { points: current.slice(), time: performance.now() };
   index = (index + 1) % knots.length;
-  label.textContent = '0' + (index + 1) + '/03';
+  updateLabel();
+  pluck();
   schedule();
 });
 button.addEventListener('keydown', e => {
@@ -185,7 +328,7 @@ new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   schedule();
 }).observe(canvas);
-button.hidden = false;
+panel.hidden = false;
 new ResizeObserver(() => {
   canvas.width = canvas.height = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 3));
   draw();

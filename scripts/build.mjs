@@ -54,10 +54,11 @@ function render(projects) {
  const bio=`<section class="small-about" aria-labelledby="about-heading"><h2 id="about-heading">A little about me</h2><div><p>I’m Simon, a student interested in computer science and design. I also play piano and spend time in space games.</p>${link("More about me","about.html")}</div></section>`;
  const files={};
  files["index.html"]=shell("Home","Apps, websites, and games by Simon.",`<section class="landing-intro" aria-labelledby="intro-title"><h1 id="intro-title">Hello, I’m SimonLM.</h1><div class="intro-bottom"><p>I make apps, websites, and games.<br> I’m a student interested in computer science and design.</p>${link("Explore my projects","#projects")}</div></section>
-<button hidden class="knot" type="button" aria-label="Change knot. Drag or use arrow keys to rotate.">
-<canvas aria-hidden="true"></canvas>
-<span class="knot-hint"><span aria-live="polite">01/03</span> · drag to turn · <span class="action">click</span><span class="touch-action">tap</span> to reshape</span>
-</button>
+<div hidden class="knot">
+<button class="sculpture" type="button" aria-label="Change shape. Drag or use arrow keys to rotate."><canvas aria-hidden="true"></canvas></button>
+<div class="knot-hint"><span aria-live="polite"></span> · drag to turn · <span class="action">click</span><span class="touch-action">tap</span> to reshape
+<button type="button" class="mute">[ mute ]</button></div>
+</div>
 <script type="module" src="knot.js"></script>
 <header class="work-heading" id="projects" tabindex="-1"><div><h2>Projects</h2><p>Things I’ve been making.</p></div>${link("View index","projects.html")}</header>
 <ul class="project-index">${featured.map(row).join("\n")}</ul>

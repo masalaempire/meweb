@@ -103,12 +103,22 @@ figcaption { margin-top: .5rem; }
   background: transparent;
   font: inherit;
   color: var(--muted);
-  width: min(100%, 24rem);
+  text-align: center;
+  width: min(100%, 27rem);
   margin: var(--line) auto;
+}
+.knot button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
-.knot:not([hidden]) { display: block; }
-.knot:focus-visible { outline: 1px dashed; outline-offset: 4px; }
+.sculpture { display: block; width: 100%; }
+.knot .mute { min-height: 28px; padding-inline: .25em; color: var(--ink); }
+.knot .mute:hover { text-decoration: underline; }
+.knot button:focus-visible { outline: 1px dashed; outline-offset: 4px; }
 .knot canvas {
   display: block;
   width: 100%;
@@ -118,7 +128,7 @@ figcaption { margin-top: .5rem; }
 }
 .knot canvas:active { cursor: grabbing; }
 .knot-hint { opacity: 0; font-size: .6875rem; }
-.knot:hover .knot-hint, .knot:focus-visible .knot-hint { opacity: 1; }
+.knot:hover .knot-hint, .knot:focus-within .knot-hint { opacity: 1; }
 .knot .touch-action { display: none; }
 @media (hover: none) {
   .knot-hint { opacity: 1; }
@@ -130,10 +140,10 @@ figcaption { margin-top: .5rem; }
   .masthead:has(+ .document .knot) nav { position: relative; z-index: 1; }
   .knot {
     position: fixed;
-    top: 53%;
-    left: calc(50% + 16.75rem);
+    top: 50%;
+    left: calc(50% + 18rem);
     transform: translate(-50%, -50%);
-    width: min(100% - 36rem, 39rem, 79vh);
+    width: min(100% - 37rem, 45rem, 89vh);
     margin: 0;
   }
 }
