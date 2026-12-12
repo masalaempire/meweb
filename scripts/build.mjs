@@ -11,7 +11,6 @@ function render(projects) {
    : e(label);
  const email="mailto:simonlm@simonlm.one";
  const shell=(title,description,body,{prefix="",active="work",type=""}={})=>{
- const [name, alias] = type === "detail-page" ? ["Simon", "SimonLM"] : ["SimonLM", "Simon"];
  return `<!doctype html>
 <html lang="en">
 <head>
@@ -27,9 +26,8 @@ function render(projects) {
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="layout">
 <header class="masthead">
-<div><a class="name" href="${prefix}index.html">${name} / ${alias}</a>
-<p>Student. Apps, websites &amp; games.</p>
-<p>2026</p></div>
+<div><a class="name" href="${prefix}index.html">SimonLM / Qian</a>
+<p>Apps, websites &amp; games.</p></div>
 <nav aria-label="Main navigation">
 <div>[ <a href="${prefix}index.html#projects"${active==="work"?' aria-current="page"':""}>Projects</a> ]</div>
 <div>[ <a href="${prefix}about.html"${active==="about"?' aria-current="page"':""}>About</a> / <a href="${prefix}contact.html"${active==="contact"?' aria-current="page"':""}>Contact</a> ]</div>
@@ -39,7 +37,9 @@ function render(projects) {
 <div class="document">
 <p>~*~ © 2026 Simon ~*~</p>
 <main id="main" class="${type}" tabindex="-1">${body}</main>
-<footer class="footer"><p>~*~</p>${link("GitHub","https://github.com/masalaempire")}<br>${link("Email",email)}</footer>
+<footer class="footer"><p>~*~</p>${link("GitHub","https://github.com/masalaempire")}<br>${link("Email",email)}
+<p class="credit">Thanks to ${link("Pierre Computer Company","https://pierre.computer/")} for the design inspiration.</p>
+</footer>
 </div>
 </div>
 </body>

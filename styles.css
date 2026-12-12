@@ -20,7 +20,7 @@ a:focus-visible { outline: 1px solid; outline-offset: 2px; }
 .skip-link:not(:focus) { position: absolute; clip-path: inset(50%); }
 [id] { scroll-margin-top: var(--line); }
 
-/* Three lines of identification, then three blank lines. */
+/* Leave three blank lines below the navigation. */
 .masthead {
   display: flex;
   justify-content: space-between;
@@ -48,6 +48,8 @@ h1::before, h2::before { color: #89898f; }
 h1::before { content: "# "; }
 h2::before { content: "## "; }
 .intro-bottom p, .small-about p, .short-copy p, .project-notes p, .footer p { margin-bottom: var(--line); }
+.credit { color: var(--muted); margin-top: var(--line); }
+.credit a { color: var(--ink); }
 .footer, .index-note, .detail-figure, .project-bottom, .project-links, .project-heading, ul { margin-top: var(--line); }
 
 ul { list-style: none; padding-left: 2ch; }
