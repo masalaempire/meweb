@@ -4,7 +4,6 @@ const panel = document.querySelector('.knot');
 const button = panel.querySelector('.sculpture');
 const canvas = button.querySelector('canvas');
 const ctx = canvas.getContext('2d');
-const label = panel.querySelector('[aria-live]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const { sin, cos, hypot, PI } = Math;
 
@@ -91,6 +90,7 @@ let flow = 0;
 
 // Hover and drag share a low pitch bend. Shape changes have a separate chime.
 const mute = panel.querySelector('.mute');
+const outputLevel = .09;
 let audio, master, glide, muted = false;
 try { muted = localStorage.getItem('knot-muted') === 'true'; } catch {}
 function updateMute() {
@@ -106,7 +106,7 @@ mute.addEventListener('click', () => {
     return;
   }
   muted = !muted;
-  if (master) master.gain.setTargetAtTime(muted ? 0 : .105, audio.currentTime, .018);
+  if (master) master.gain.setTargetAtTime(muted ? 0 : outputLevel, audio.currentTime, .018);
   updateMute();
   try { localStorage.setItem('knot-muted', String(muted)); } catch {}
   if (muted) quiet();
@@ -118,8 +118,15 @@ function unlock() {
   if (!audio) {
     audio = new AudioContext();
     master = audio.createGain();
-    master.gain.value = .105;
-    master.connect(audio.destination);
+    master.gain.value = outputLevel;
+    const compressor = audio.createDynamicsCompressor();
+    compressor.threshold.value = -9;
+    compressor.knee.value = 3;
+    compressor.ratio.value = 16;
+    compressor.attack.value = .003;
+    compressor.release.value = .09;
+    master.connect(compressor).connect(audio.destination);
+    glide = motionVoice();
     audio.addEventListener('statechange', () => {
       updateMute();
       if (audio.state === 'running' && cursor.active && !drag) hoverSound(0, 0);
@@ -138,59 +145,81 @@ for (const event of ['pointerdown', 'pointerup', 'keydown', 'click']) {
   document.addEventListener(event, enableSound, true);
 }
 
-// A soft fundamental with a little second harmonic and a detuned overtone.
-function voice(hz) {
+// Keep one oscillator phase across pointer events, including pauses and
+// capture changes. Only the pitch and level move, both with smooth targets.
+function motionVoice() {
+  const osc = audio.createOscillator();
   const gain = audio.createGain();
   gain.gain.value = 0;
-  gain.connect(master);
-  const sources = [1, 2, 3.03].map((ratio, i) => {
-    const osc = audio.createOscillator();
-    const level = audio.createGain();
-    level.gain.value = [1, .23, .08][i];
-    osc.frequency.value = hz * ratio;
-    osc.connect(level).connect(gain);
-    osc.start();
-    return { osc, ratio };
-  });
-  return {
-    volume: gain.gain,
-    bend(target, time, speed) {
-      for (const {osc, ratio} of sources) osc.frequency.setTargetAtTime(target * ratio, time, speed);
-    },
-    stop(time) {
-      for (const {osc} of sources) osc.stop(time);
+  osc.frequency.value = 160;
+  osc.setPeriodicWave(audio.createPeriodicWave(
+    new Float32Array(4), new Float32Array([0, 1, .16, .04])
+  ));
+  osc.connect(gain).connect(master);
+  osc.start();
+  return { pitch: osc.frequency, volume: gain.gain };
+}
+
+// Render the short effects once. Their phase is integrated sample by sample,
+// and both ends of every note reach zero with a raised-cosine fade.
+function effect(notes) {
+  const rate = audio.sampleRate;
+  const buffer = audio.createBuffer(1, Math.ceil(.76 * rate), rate);
+  const data = buffer.getChannelData(0);
+  for (const { hz, delay, level, hover } of notes) {
+    const offset = Math.round(delay * rate);
+    const length = Math.round((hover ? .46 : .56) * rate);
+    let angle = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / rate;
+      const fade = Math.min(1, t / .024, (length - 1 - i) / (.045 * rate));
+      const envelope = .5 * (1 - cos(PI * fade)) * Math.exp(-10*t);
+      const bend = hover
+        ? 1 + 1.25*Math.exp(-32*t) - .42*sin(t*39)*Math.exp(-9*t)
+        : 1 - .13*Math.exp(-58*t);
+      angle += 2*PI * hz * bend / rate;
+      data[offset+i] += level * envelope * (sin(angle) + .16*sin(2*angle));
     }
-  };
+  }
+  return buffer;
+}
+
+const effects = new Map();
+const playing = new Set();
+let lastEffect = -Infinity;
+function playEffect(key, notes) {
+  const t = audio.currentTime;
+  if (t - lastEffect < .055) return;
+  lastEffect = t;
+  if (!effects.has(key)) effects.set(key, effect(notes));
+  // At most three one-shots plus the continuous motion voice.
+  if (playing.size >= 3) {
+    const oldest = playing.values().next().value;
+    oldest.gain.gain.setTargetAtTime(0, t, .004);
+    oldest.source.stop(t + .045);
+    playing.delete(oldest);
+  }
+  const source = audio.createBufferSource();
+  source.buffer = effects.get(key);
+  const gain = audio.createGain();
+  source.connect(gain).connect(master);
+  const entry = { source, gain };
+  playing.add(entry);
+  source.onended = () => playing.delete(entry);
+  source.start();
 }
 
 function pluck() {
   if (!unlock()) return;
-  const t = audio.currentTime;
-  const base = 116 + Math.random()*78;
-  const note = voice(base * (1.6 + Math.random()));
-  note.volume.setValueAtTime(0, t);
-  note.volume.linearRampToValueAtTime(.66, t + .028);
-  note.volume.exponentialRampToValueAtTime(.0001, t + .44);
-  note.bend(base * .72, t, .033);
-  note.bend(base * (1.2 + Math.random()*.65), t + .067, .035);
-  note.bend(base * .85, t + .15, .046);
-  note.stop(t + .46);
+  const hz = 132 + 12*Math.floor(Math.random()*6);
+  playEffect(hz, [{ hz, delay: 0, level: .38, hover: true }]);
 }
-
-// Stagger three bright, inharmonic notes through the shape transition.
 function reshapeSound() {
   if (!unlock()) return;
   const root = [330, 392, 294, 440, 349, 262, 415, 311][index];
-  const now = audio.currentTime;
-  for (const [i, ratio] of [1, 1.51, 2.04].entries()) {
-    const t = now + i * .082;
-    const note = voice(root * ratio * .87);
-    note.volume.setValueAtTime(0, t);
-    note.volume.linearRampToValueAtTime(.39 - i*.06, t + .012);
-    note.volume.exponentialRampToValueAtTime(.0001, t + .56);
-    note.bend(root * ratio, t, .016);
-    note.stop(t + .58);
-  }
+  playEffect(index, [1, 1.51, 2.04].map((ratio,i) => ({
+    hz: root*ratio, delay: i*.082, level: .3 - i*.05
+  })));
 }
 
 let lastHover = -Infinity;
@@ -205,34 +234,24 @@ function hoverSound(dx, dy) {
   }
 }
 
-// Reuse the same oscillators across the hover-to-drag transition.
-// Only set targets at the current time so an in-flight fade stays continuous.
-let releaseTimer;
+// Coalesce high-rate mouse events without retriggering the envelope.
+let releaseTimer, lastBend = -Infinity;
 function turnSound(dx, dy) {
   if (muted || audio?.state !== 'running') return;
   const t = audio.currentTime;
+  if (t - lastBend < .014) return;
+  lastBend = t;
   const speed = Math.min(1, hypot(dx,dy)/24);
-  glide ??= voice(150);
-  glide.bend(125 + 120*speed + 26*sin(yaw*4 + pitch*3), t, .045);
-  glide.volume.setTargetAtTime(.14 + .29*speed, t, .04);
+  glide.pitch.setTargetAtTime(138 + 100*speed + 22*sin(yaw*4 + pitch*3), t, .06);
+  glide.volume.setTargetAtTime(.14 + .19*speed, t, .05);
   clearTimeout(releaseTimer);
-  releaseTimer = setTimeout(quiet, 85);
+  releaseTimer = setTimeout(quiet, 115);
 }
 function quiet() {
   clearTimeout(releaseTimer);
-  if (!glide) return;
-  const t = audio.currentTime;
-  glide.volume.setTargetAtTime(0, t, .045);
-  // Stop only after the tail has decayed by more than 90 dB.
-  glide.stop(t + .5);
-  glide = null;
+  if (glide) glide.volume.setTargetAtTime(0, audio.currentTime, .06);
 }
 window.addEventListener('blur', quiet);
-
-function updateLabel() {
-  label.textContent = [index + 1, knots.length].map(n => String(n).padStart(2,'0')).join('/');
-}
-updateLabel();
 
 function pointAt(e) {
   if (e.pointerType === 'touch' || drag) return;
@@ -367,7 +386,6 @@ button.addEventListener('click', e => {
   if (moved && e.detail) return;
   start = { points: current.slice(), time: performance.now() };
   index = (index + 1) % knots.length;
-  updateLabel();
   schedule();
   lastHover = performance.now();
   reshapeSound();
