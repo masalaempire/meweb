@@ -81,19 +81,50 @@ figcaption { margin-top: .5rem; }
     justify-self: center;
   }
   .detail-figure:has(.lumo) { max-width: 15rem; }
-}
 
-@media (min-width: 58rem) {
   .detail-page:has(.secondary-figure) {
     grid-template-rows: auto 1fr auto;
   }
   .detail-page:has(.secondary-figure) .detail-figure {
     grid-row: 1;
-    width: min(85%, 30rem);
-    justify-self: start;
+    width: min(86%, 30rem);
+    margin-right: min(14%, 5rem);
   }
   .detail-page:has(.secondary-figure) .secondary-figure {
     grid-row: 2 / 4;
-    justify-self: end;
+    margin: var(--line) 0 0 min(14%, 5rem);
+  }
+}
+
+/* The sketch lives outside the text measure on wide screens. */
+.knot {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--muted);
+  width: min(100%, 21rem);
+  margin: var(--line) auto;
+  cursor: pointer;
+}
+.knot:not([hidden]) { display: block; }
+.knot:focus-visible { outline: 1px dashed; outline-offset: 4px; }
+.knot canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.knot canvas:active { cursor: grabbing; }
+@media (min-width: 58rem) {
+  .layout:has(.knot) { position: relative; }
+  .knot {
+    position: absolute;
+    top: 11rem;
+    left: calc(50% + 16rem);
+    transform: translateX(-50%);
+    width: min(100% - 34rem, 33rem);
+    margin: 0;
   }
 }
