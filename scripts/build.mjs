@@ -6,7 +6,10 @@ function render(projects) {
  const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const featured=projects.filter(p=>p.featured);
  const socials=[["GitHub","https://github.com/masalaempire","@masalaempire"],["YouTube","https://www.youtube.com/@SimonLMLD","@SimonLMLD"],["Instagram","https://www.instagram.com/simonlm0608","@simonlm0608"],["X / Twitter","https://x.com/laomengsi","@laomengsi"],["Reddit","https://www.reddit.com/user/SimonLMLD/","u/SimonLMLD"],["Inara","https://simonlm.space","CMDR SimonLM"]];
- const arrow='<span aria-hidden="true">↗</span>';
+ const link=(label,url)=>url
+   ? `<a class="md" aria-label="${e(label)}" href="${e(url)}">[${e(label)}](<u>${e(url)}</u>)</a>`
+   : e(label);
+ const email="mailto:simonlm@simonlm.one";
  const shell=(title,description,body,{prefix="",active="work",type=""}={})=>{
  const [name, alias] = type === "detail-page" ? ["Simon", "SimonLM"] : ["SimonLM", "Simon"];
  return `<!doctype html>
@@ -16,7 +19,7 @@ function render(projects) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)} — ${name}</title>
 <meta name="description" content="${e(description)}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f7f7f8">
 <link rel="icon" href="${prefix}favicon.ico">
 <link rel="stylesheet" href="${prefix}styles.css">
 </head>
@@ -24,17 +27,20 @@ function render(projects) {
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="layout">
 <header class="masthead">
-<a class="name" href="${prefix}index.html">${name}<span>${alias}</span></a>
-<p class="byline">Student. Apps, websites &amp; games.</p>
+<div><a class="name" href="${prefix}index.html">${name} / ${alias}</a>
+<p>Student. Apps, websites &amp; games.</p>
+<p>2026</p></div>
 <nav aria-label="Main navigation">
-<a href="${prefix}index.html#projects"${active==="work"?' aria-current="page"':""}>Projects</a>
-<a href="${prefix}about.html"${active==="about"?' aria-current="page"':""}>About</a>
-<a href="${prefix}contact.html"${active==="contact"?' aria-current="page"':""}>Contact</a>
+<div>[ <a href="${prefix}index.html#projects"${active==="work"?' aria-current="page"':""}>Projects</a> ]</div>
+<div>[ <a href="${prefix}about.html"${active==="about"?' aria-current="page"':""}>About</a> / <a href="${prefix}contact.html"${active==="contact"?' aria-current="page"':""}>Contact</a> ]</div>
+<div>[ <a href="${email}">Email</a> ]</div>
 </nav>
-<a class="email" href="mailto:simonlm@simonlm.one">Email ${arrow}</a>
 </header>
+<div class="document">
+<p>~*~ © 2026 Simon ~*~</p>
 <main id="main" class="${type}" tabindex="-1">${body}</main>
-<footer class="footer"><span>© 2026 Simon</span><a href="https://github.com/masalaempire">GitHub ${arrow}</a><a href="mailto:simonlm@simonlm.one">Email ${arrow}</a></footer>
+<footer class="footer"><p>~*~</p>${link("GitHub","https://github.com/masalaempire")}<br>${link("Email",email)}</footer>
+</div>
 </div>
 </body>
 </html>
@@ -42,33 +48,26 @@ function render(projects) {
  };
  const photo=p=>`<img src="../${e(p.image)}" alt="${e(p.alt)}" width="${p.width}" height="${p.height}" fetchpriority="high" decoding="async">`;
  const entry=p=>p.featured?`projects/${p.slug}.html`:p.url;
- const row=p=>{
-   const href=entry(p);
-   const tag=href?"a":"div";
-   return `<li class="index-row" id="${e(p.slug)}">
-<${tag} class="index-link"${href?` href="${e(href)}"`:""}>
-<span class="index-name">${e(p.name)} <span aria-hidden="true">${href?(p.featured?"→":"↗"):"—"}</span></span>
+ const row=p=>`<li class="index-row" id="${e(p.slug)}">${link(p.name,entry(p))}
 <span class="index-category">${e(p.category)}${p.status==="in-progress"?' · In progress':""}</span>
-<span class="index-description">${e(p.description)}</span>
-</${tag}></li>`;
- };
- const bio=`<section class="small-about" aria-labelledby="about-heading"><h2 id="about-heading">A little about me</h2><div><p>I’m Simon, a student interested in computer science and design. I also play piano and spend time in space games.</p><a href="about.html">More about me →</a></div></section>`;
+<p>${e(p.description)}</p></li>`;
+ const bio=`<section class="small-about" aria-labelledby="about-heading"><h2 id="about-heading">A little about me</h2><div><p>I’m Simon, a student interested in computer science and design. I also play piano and spend time in space games.</p>${link("More about me","about.html")}</div></section>`;
  const files={};
- files["index.html"]=shell("Home","Apps, websites, and games by Simon.",`<section class="landing-intro" aria-labelledby="intro-title"><p class="intro-hello">Hello, I’m</p> <h1 id="intro-title">SimonLM.</h1><div class="intro-bottom"><p>I make apps, websites, and games.<br> I’m a student interested in computer science and design.</p><a class="intro-link" href="#projects">Explore my projects <span aria-hidden="true">↓</span></a></div></section>
-<header class="work-heading" id="projects" tabindex="-1"><div><h2>Projects</h2><p>Things I’ve been making.</p></div><a class="view-index" href="projects.html">View index <span aria-hidden="true">↗</span></a></header>
+ files["index.html"]=shell("Home","Apps, websites, and games by Simon.",`<section class="landing-intro" aria-labelledby="intro-title"><h1 id="intro-title">Hello, I’m SimonLM.</h1><div class="intro-bottom"><p>I make apps, websites, and games.<br> I’m a student interested in computer science and design.</p>${link("Explore my projects","#projects")}</div></section>
+<header class="work-heading" id="projects" tabindex="-1"><div><h2>Projects</h2><p>Things I’ve been making.</p></div>${link("View index","projects.html")}</header>
 <ul class="project-index">${featured.map(row).join("\n")}</ul>
-<section class="other-work" aria-labelledby="other-heading"><div class="section-heading"><h2 id="other-heading">Other work</h2><a href="https://github.com/masalaempire">Ongoing projects on GitHub ${arrow}</a></div><ul class="project-index">${projects.filter(p=>!p.featured).map(row).join("\n")}</ul></section>
+<section class="other-work" aria-labelledby="other-heading"><div class="section-heading"><h2 id="other-heading">Other work</h2>${link("Ongoing projects on GitHub","https://github.com/masalaempire")}</div><ul class="project-index">${projects.filter(p=>!p.featured).map(row).join("\n")}</ul></section>
 ${bio}`);
- files["projects.html"]=shell("Project index","All projects by Simon.",`<header class="work-heading"><div><h1>Project index</h1><p>Apps, websites &amp; games.</p></div><a class="view-index" href="index.html">View gallery ↗</a></header><ul class="project-index full-index">${projects.map(row).join("\n")}</ul><p class="index-note">New work and updates on <a href="https://github.com/masalaempire">GitHub ${arrow}</a>.</p>`,{type:"index-page"});
- files["about.html"]=shell("About","A little about Simon.",`<header class="simple-heading"><h1>About</h1></header><div class="short-copy"><p class="lead">I’m Simon, also known as SimonLM. I’m a student interested in computer science and design.</p><p>I make apps, websites, and games. I write C++ for competitive programming and Swift for Mac apps.</p><p>Outside that, I play piano, listen to records, and play Elite Dangerous. I like spare, industrial design.</p><p class="pronouns">He / they.</p><a class="text-link" href="index.html">See my projects →</a></div>`,{active:"about",type:"secondary-page"});
- files["contact.html"]=shell("Contact","Email and social links for Simon.",`<header class="simple-heading"><h1>Contact</h1></header><a class="contact-email" href="mailto:simonlm@simonlm.one">simonlm@simonlm.one ${arrow}</a><ul class="social-links">${socials.map(([name,url,handle])=>`<li><a href="${url}"><span>${name}</span><span class="handle">${handle}</span>${arrow}</a></li>`).join("\n")}</ul>`,{active:"contact",type:"secondary-page"});
+ files["projects.html"]=shell("Project index","All projects by Simon.",`<header class="work-heading"><div><h1>Project index</h1><p>Apps, websites &amp; games.</p></div>${link("View gallery","index.html")}</header><ul class="project-index full-index">${projects.map(row).join("\n")}</ul><p class="index-note">New work and updates on ${link("GitHub","https://github.com/masalaempire")}.</p>`,{type:"index-page"});
+ files["about.html"]=shell("About","A little about Simon.",`<header class="simple-heading"><h1>About</h1></header><div class="short-copy"><p class="lead">I’m Simon, also known as SimonLM. I’m a student interested in computer science and design.</p><p>I make apps, websites, and games. I write C++ for competitive programming and Swift for Mac apps.</p><p>Outside that, I play piano, listen to records, and play Elite Dangerous. I like spare, industrial design.</p><p class="pronouns">He / they.</p>${link("See my projects","index.html")}</div>`,{active:"about",type:"secondary-page"});
+ files["contact.html"]=shell("Contact","Email and social links for Simon.",`<header class="simple-heading"><h1>Contact</h1></header>${link("simonlm@simonlm.one",email)}<ul class="social-links">${socials.map(([name,url,handle])=>`<li>${link(name,url)} <span class="handle">${e(handle)}</span></li>`).join("\n")}</ul>`,{active:"contact",type:"secondary-page"});
  featured.forEach((p,i)=>{
  const next=featured[(i+1)%featured.length];
- files[`projects/${p.slug}.html`]=shell(p.name,p.description,`<header class="project-heading"><p>${e(p.category)}${p.status==="in-progress"?" · In progress":""}</p><h1>${e(p.name)}</h1><div class="project-introduction"><p>${e(p.description)}</p><div class="project-links">${p.url?`<a href="${e(p.url)}">${e(p.action||"Visit project")} ${arrow}</a>`:""}${p.source?`<a href="${e(p.source)}">Source ${arrow}</a>`:""}</div></div></header>
+ files[`projects/${p.slug}.html`]=shell(p.name,p.description,`<header class="project-heading"><p>${e(p.category)}${p.status==="in-progress"?" · In progress":""}</p><h1>${e(p.name)}</h1><div class="project-introduction"><p>${e(p.description)}</p><div class="project-links">${p.url?`${link(p.action||"Visit project",p.url)}`:""}${p.source?`${link("Source",p.source)}`:""}</div></div></header>
 <figure class="detail-figure"><div class="project-image ${e(p.slug)}">${photo(p)}</div><figcaption>${e(p.caption)}</figcaption></figure>
 <section class="project-notes" aria-label="About this project"><h2>${e(p.intro)}</h2><div>${(p.paragraphs||[]).map(t=>`<p>${e(t)}</p>`).join("")}</div></section>
 ${p.secondImage?`<figure class="detail-figure secondary-figure"><div class="project-image ${e(p.slug)}"><img src="../${e(p.secondImage)}" alt="${e(p.secondAlt)}" loading="lazy" decoding="async"></div><figcaption>${e(p.secondCaption)}</figcaption></figure>`:""}
-<nav class="project-bottom" aria-label="More projects"><a href="../index.html">All projects</a><a href="${e(next.slug)}.html">Next: ${e(next.name)} →</a></nav>`,{prefix:"../",active:"",type:"detail-page"});
+<nav class="project-bottom" aria-label="More projects">${link("All projects","../index.html")}${link("Next: "+next.name,next.slug+".html")}</nav>`,{prefix:"../",active:"",type:"detail-page"});
  });
  return files;
 }
