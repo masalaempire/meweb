@@ -56,7 +56,7 @@ function render(projects) {
  files["index.html"]=shell("Home","Apps, websites, and games by Simon.",`<section class="landing-intro" aria-labelledby="intro-title"><h1 id="intro-title">Hello, I’m SimonLM.</h1><div class="intro-bottom"><p>I make apps, websites, and games.<br> I’m a student interested in computer science and design.</p>${link("Explore my projects","#projects")}</div></section>
 <button hidden class="knot" type="button" aria-label="Change knot. Drag or use arrow keys to rotate.">
 <canvas aria-hidden="true"></canvas>
-<span aria-live="polite">01 / 03</span> [ drag to spin · tap to morph ]
+<span class="knot-hint"><span aria-live="polite">01/03</span> · drag to turn · <span class="action">click</span><span class="touch-action">tap</span> to reshape</span>
 </button>
 <script type="module" src="knot.js"></script>
 <header class="work-heading" id="projects" tabindex="-1"><div><h2>Projects</h2><p>Things I’ve been making.</p></div>${link("View index","projects.html")}</header>

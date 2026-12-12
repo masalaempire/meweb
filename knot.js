@@ -3,7 +3,7 @@
 const button = document.querySelector('.knot');
 const canvas = button.querySelector('canvas');
 const ctx = canvas.getContext('2d');
-const label = button.querySelector('span');
+const label = button.querySelector('[aria-live]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const { sin, cos, hypot, PI } = Math;
 
@@ -36,6 +36,26 @@ const current = knots[0].slice();
 let index = 0, yaw = -.24, pitch = .36;
 let start, frame, drag, moved = false, vx = 0, vy = 0;
 
+let visible = false, lastTime = 0;
+const cursor = { x: 0, y: 0, strength: 0, active: false };
+
+function pointAt(e) {
+  if (e.pointerType === 'touch' || drag) return;
+  const rect = canvas.getBoundingClientRect();
+  cursor.x = (e.clientX - rect.left) * 500 / rect.width - 250;
+  cursor.y = (e.clientY - rect.top) * 500 / rect.height - 250;
+  cursor.active = true;
+  schedule();
+}
+function releaseDots() {
+  cursor.active = false;
+  schedule();
+}
+canvas.addEventListener('pointerenter', pointAt);
+canvas.addEventListener('pointermove', pointAt);
+canvas.addEventListener('pointerleave', releaseDots);
+canvas.addEventListener('pointercancel', releaseDots);
+
 function draw() {
   const c = cos(yaw), s = sin(yaw), u = cos(pitch), v = sin(pitch);
   const scale = canvas.width / 500;
@@ -50,15 +70,37 @@ function draw() {
     const distance = v*y + u*depth;
     const size = 1.65 + distance*.23 + (1-nz)*.55;
     ctx.globalAlpha = .69 + distance*.08;
-    ctx.fillRect((c*x + s*z)*61, (u*y - v*depth)*61, size, size);
+    let px = (c*x + s*z)*61, py = (u*y - v*depth)*61;
+    // Bend the projected dots around a clear center without changing the mesh.
+    if (cursor.strength) {
+      const dx = px - cursor.x, dy = py - cursor.y;
+      const r2 = dx*dx + dy*dy;
+      if (r2 < 10000) {
+        const r = Math.sqrt(r2);
+        const push = 43 * cursor.strength * (1 - r/100)**2 / (r || 1);
+        px += dx * push;
+        py += dy * push;
+      }
+    }
+    ctx.fillRect(px, py, size, size);
   }
 }
 
 function schedule() {
-  frame ??= requestAnimationFrame(tick);
+  if (visible && !document.hidden) frame ??= requestAnimationFrame(tick);
 }
 function tick(time) {
   frame = null;
+  if (!visible || document.hidden) return;
+  const dt = Math.min(64, time - lastTime);
+  // Limit idle redraws, but respond at the display rate during interaction.
+  if (!drag && !start && !cursor.strength && !cursor.active &&
+      !reduced.matches && !vx && !vy && dt < 32) return schedule();
+  lastTime = time;
+  const target = cursor.active ? 1 : 0;
+  cursor.strength += (target - cursor.strength) *
+    (reduced.matches ? 1 : 1 - Math.exp(-dt / (target ? 55 : 95)));
+  if (Math.abs(target - cursor.strength) < .005) cursor.strength = target;
   if (start) {
     const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (time-start.time)/760));
     const blend = t*t*(3-2*t);
@@ -67,19 +109,23 @@ function tick(time) {
     }
     if (t === 1) start = null;
   }
-  if (!drag && !reduced.matches && hypot(vx, vy) > .0005) {
-    yaw += vx;
-    pitch += vy;
-    vx *= .94;
-    vy *= .94;
+  if (!drag && !reduced.matches) {
+    yaw += dt * .00012 * (cursor.active ? .3 : 1);
+    yaw += vx * dt * .06;
+    pitch += vy * dt * .06;
+    const decay = .94 ** (dt / (1000/60));
+    vx *= decay;
+    vy *= decay;
+    if (hypot(vx, vy) < .0005) vx = vy = 0;
     schedule();
   }
-  if (start) schedule();
+  if (start || cursor.strength !== target) schedule();
   draw();
 }
 
 button.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button !== 0) return;
+  releaseDots();
   button.setPointerCapture(e.pointerId);
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
   moved = false;
@@ -106,7 +152,7 @@ button.addEventListener('click', e => {
   if (moved && e.detail) return;
   start = { points: current.slice(), time: performance.now() };
   index = (index + 1) % knots.length;
-  label.textContent = '0' + (index + 1) + ' / 03';
+  label.textContent = '0' + (index + 1) + '/03';
   schedule();
 });
 button.addEventListener('keydown', e => {
@@ -120,6 +166,15 @@ button.addEventListener('keydown', e => {
   schedule();
 });
 
+reduced.addEventListener('change', () => {
+  vx = vy = 0;
+  schedule();
+});
+document.addEventListener('visibilitychange', schedule);
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  schedule();
+}).observe(canvas);
 button.hidden = false;
 new ResizeObserver(() => {
   canvas.width = canvas.height = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 3));

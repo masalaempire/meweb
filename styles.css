@@ -117,14 +117,21 @@ figcaption { margin-top: .5rem; }
   touch-action: pan-y;
 }
 .knot canvas:active { cursor: grabbing; }
+.knot-hint { opacity: 0; font-size: .6875rem; }
+.knot:hover .knot-hint, .knot:focus-visible .knot-hint { opacity: 1; }
+.knot .touch-action { display: none; }
+@media (hover: none) {
+  .knot-hint { opacity: 1; }
+  .knot .action { display: none; }
+  .knot .touch-action { display: inline; }
+}
 @media (min-width: 58rem) {
-  .layout:has(.knot) { position: relative; }
   .knot {
-    position: absolute;
-    top: 11rem;
+    position: fixed;
+    top: 53%;
     left: calc(50% + 16rem);
-    transform: translateX(-50%);
-    width: min(100% - 34rem, 33rem);
+    transform: translate(-50%, -50%);
+    width: min(100% - 39rem, 33rem, 68vh);
     margin: 0;
   }
 }
