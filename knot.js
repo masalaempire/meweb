@@ -39,6 +39,10 @@ let start, frame, drag, moved = false, vx = 0, vy = 0;
 let visible = false, lastTime = 0;
 const cursor = { x: 0, y: 0, strength: 0, active: false };
 
+// Each dot keeps its own phase across frames and shape changes.
+const phase = Float32Array.from({ length: current.length / 6 }, () => Math.random() * 2 * PI);
+let flow = 0;
+
 function pointAt(e) {
   if (e.pointerType === 'touch' || drag) return;
   const rect = canvas.getBoundingClientRect();
@@ -71,15 +75,20 @@ function draw() {
     const size = 1.65 + distance*.23 + (1-nz)*.55;
     ctx.globalAlpha = .69 + distance*.08;
     let px = (c*x + s*z)*61, py = (u*y - v*depth)*61;
-    // Bend the projected dots around a clear center without changing the mesh.
+    // A shifting edge moves groups of dots together. Smaller eddies separate neighbors.
     if (cursor.strength) {
       const dx = px - cursor.x, dy = py - cursor.y;
       const r2 = dx*dx + dy*dy;
-      if (r2 < 10000) {
+      if (r2 < 110 * 110) {
         const r = Math.sqrt(r2);
-        const push = 43 * cursor.strength * (1 - r/100)**2 / (r || 1);
-        px += dx * push;
-        py += dy * push;
+        const angle = Math.atan2(dy, dx);
+        const seed = phase[i / 6];
+        const edge = 36 + 7*sin(3*angle + flow) + 5*cos(5*angle - .7*flow);
+        const push = edge + 7*sin(seed + 1.4*flow) + 2*distance;
+        const drift = 9*cos(2*angle - flow) + 5*sin(seed - flow);
+        const weight = cursor.strength * (1 - r/110)**2 / (r || 1);
+        px += (dx*push - dy*drift) * weight;
+        py += (dy*push + dx*drift) * weight;
       }
     }
     ctx.fillRect(px, py, size, size);
@@ -97,6 +106,7 @@ function tick(time) {
   if (!drag && !start && !cursor.strength && !cursor.active &&
       !reduced.matches && !vx && !vy && dt < 32) return schedule();
   lastTime = time;
+  if (!reduced.matches && cursor.strength) flow += dt * .0016;
   const target = cursor.active ? 1 : 0;
   cursor.strength += (target - cursor.strength) *
     (reduced.matches ? 1 : 1 - Math.exp(-dt / (target ? 55 : 95)));

@@ -103,7 +103,7 @@ figcaption { margin-top: .5rem; }
   background: transparent;
   font: inherit;
   color: var(--muted);
-  width: min(100%, 21rem);
+  width: min(100%, 24rem);
   margin: var(--line) auto;
   cursor: pointer;
 }
@@ -126,12 +126,14 @@ figcaption { margin-top: .5rem; }
   .knot .touch-action { display: inline; }
 }
 @media (min-width: 58rem) {
+  /* Keep navigation clickable when the canvas reaches the top on short screens. */
+  .masthead:has(+ .document .knot) nav { position: relative; z-index: 1; }
   .knot {
     position: fixed;
     top: 53%;
-    left: calc(50% + 16rem);
+    left: calc(50% + 16.75rem);
     transform: translate(-50%, -50%);
-    width: min(100% - 39rem, 33rem, 68vh);
+    width: min(100% - 36rem, 39rem, 79vh);
     margin: 0;
   }
 }
