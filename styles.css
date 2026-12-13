@@ -238,11 +238,15 @@ figcaption { margin-top: .5rem; }
   0%, 15% { left: 0; }
   85%, 100% { left: calc(100% - 5ch); }
 }
+@keyframes stride {
+  50% { transform: scaleX(.42) translateX(-.25ch); }
+}
 @keyframes step {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(2px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .walker { animation: patrol 18s linear infinite alternate, step .52s steps(2) infinite; }
-  .robot-track:hover .walker { animation-play-state: paused; }
+  .feet { display: inline-block; transform-origin: 2.5ch; animation: stride .52s steps(2) infinite; }
+  .robot-track:hover :is(.walker,.feet) { animation-play-state: paused; }
 }

@@ -302,7 +302,20 @@ for (const item of modes) item.onclick = () => {
 };
 try { selectMode(localStorage.getItem('knot-render'), true); } catch {}
 
+// Some projected samples fall just over a column apart. Interpolate only
+// between neighbors at similar depths, keeping the outline and crossings open.
+function bridgeSamples() {
+  for (let q = cols + 1; q < zBuffer.length - cols - 1; q++) {
+    if (zBuffer[q] !== -Infinity) continue;
+    const step = Math.abs(zBuffer[q-1] - zBuffer[q+1]) < .68 ? 1 : cols;
+    if (!(Math.abs(zBuffer[q-step] - zBuffer[q+step]) < .68)) continue;
+    zBuffer[q] = (zBuffer[q-step] + zBuffer[q+step]) / 2;
+    tones[q] = Math.round((tones[q-step] + tones[q+step]) / 2);
+  }
+}
+
 function printGrid() {
+  if (!start) bridgeSamples();
   ctx.globalAlpha = mix;
   ctx.font = (cell / .602) + 'px Menlo, Consolas, monospace';
   ctx.textAlign = 'center';

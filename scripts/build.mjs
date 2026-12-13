@@ -43,7 +43,7 @@ function render(projects, playground) {
 <main id="main" class="${type}" tabindex="-1">${body}</main>
 <footer class="footer"><p>~*~</p>${link("GitHub","https://github.com/masalaempire")}<br>${link("Email",email)}${showCredit?`
 <p class="credit">Thanks to ${link("Pierre Computer Company","https://pierre.computer/")} for the design inspiration.</p>`:""}
-<div class="robot-track" aria-hidden="true"><span class="walker">[o.o]<br> /|\\<br> / \\</span></div>
+<div class="robot-track" aria-hidden="true"><span class="walker">[o.o]<br> /|\\<br><span class="feet"> / \\</span></span></div>
 </footer>
 </div>
 </div>

@@ -28,7 +28,10 @@ launcher.addEventListener('click', () => {
   say('Hello, I’m Simon. Type help to get started.');
   function run(line) {
     const [cmd, arg] = line.toLowerCase().split(/\s+/);
-    if (pages.has(cmd)) return location.assign(new URL(pages.get(cmd), base));
+    if (pages.has(cmd)) {
+      dialog.close();
+      return location.assign(new URL(pages.get(cmd), base));
+    }
     switch (cmd) {
       case 'help': return say(help);
       case 'ls': return say([...pages.keys()].join('  '));
