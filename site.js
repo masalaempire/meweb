@@ -246,7 +246,15 @@ launcher.addEventListener('click', () => {
     input.value = prefix+common+(space ? ' ' : '');
   }
   dialog.onkeydown = event => {
-    if (event.ctrlKey && event.key.toLowerCase()==='c') {
+    const c = event.code==='KeyC' || event.key.toLowerCase()==='c' || event.key==='\x03';
+    if (c && (event.ctrlKey || (event.metaKey && !screen.hidden))) {
+      event.preventDefault();
+      interrupt();
+    }
+  };
+  // Some webviews deliver a copy action instead of the shortcut keydown.
+  dialog.oncopy = event => {
+    if (!screen.hidden && !window.getSelection()?.toString()) {
       event.preventDefault();
       interrupt();
     }
