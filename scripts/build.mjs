@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-function render(projects) {
+function render(projects, playground) {
  const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const featured=projects.filter(p=>p.featured);
  const socials=[["GitHub","https://github.com/masalaempire","@masalaempire"],["YouTube","https://www.youtube.com/@SimonLMLD","@SimonLMLD"],["Instagram","https://www.instagram.com/simonlm0608","@simonlm0608"],["X / Twitter","https://x.com/laomengsi","@laomengsi"],["Reddit","https://www.reddit.com/user/SimonLMLD/","u/SimonLMLD"],["Inara","https://simonlm.space","CMDR SimonLM"]];
@@ -10,7 +10,7 @@ function render(projects) {
    ? `<a class="md" aria-label="${e(label)}" href="${e(url)}">[${e(label)}](<u>${e(url)}</u>)</a>`
    : e(label);
  const email="mailto:simonlm@simonlm.one";
- const shell=(title,description,body,{prefix="",active="work",type="",showCredit=false}={})=>{
+ const shell=(title,description,body,{prefix="",active="work",type="",showCredit=false,art=""}={})=>{
  return `<!doctype html>
 <html lang="en">
 <head>
@@ -21,16 +21,20 @@ function render(projects) {
 <meta name="theme-color" content="#f7f7f8">
 <link rel="icon" href="${prefix}favicon.ico">
 <link rel="stylesheet" href="${prefix}styles.css">
+<script type="module" src="${prefix}site.js"></script>${art?`
+<link rel="stylesheet" href="${art}.css">
+<script type="module" src="${art}.js"></script>`:""}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="layout">
 <header class="masthead">
-<div><a class="name" href="${prefix}index.html">SimonLM / Simon Qian</a>
+<div><a class="name" href="${prefix}index.html">SimonLM / Simon Qian</a><button type="button" class="prompt-key" aria-label="Open terminal" aria-haspopup="dialog" hidden></button>
 <p>Apps, websites &amp; games.</p></div>
 <nav aria-label="Main navigation">
 <div>[ <a href="${prefix}index.html#projects"${active==="work"?' aria-current="page"':""}>Projects</a> ]</div>
 <div>[ <a href="${prefix}about.html"${active==="about"?' aria-current="page"':""}>About</a> / <a href="${prefix}contact.html"${active==="contact"?' aria-current="page"':""}>Contact</a> ]</div>
+<div>[ <a href="${prefix}playground.html"${active==="playground"?' aria-current="page"':""}>Playground</a> ]</div>
 <div>[ <a href="${email}">Email</a> ]</div>
 </nav>
 </header>
@@ -39,6 +43,7 @@ function render(projects) {
 <main id="main" class="${type}" tabindex="-1">${body}</main>
 <footer class="footer"><p>~*~</p>${link("GitHub","https://github.com/masalaempire")}<br>${link("Email",email)}${showCredit?`
 <p class="credit">Thanks to ${link("Pierre Computer Company","https://pierre.computer/")} for the design inspiration.</p>`:""}
+<div class="robot-track" aria-hidden="true"><span class="walker">[o.o]<br> /|\\<br> / \\</span></div>
 </footer>
 </div>
 </div>
@@ -56,6 +61,7 @@ function render(projects) {
  files["index.html"]=shell("Home","Apps, websites, and games by Simon.",`<section class="landing-intro" aria-labelledby="intro-title"><h1 id="intro-title">Hello, I’m SimonLM.</h1><div class="intro-bottom"><p>I make apps, websites, and games.<br> I’m a student interested in computer science and design.</p>${link("Explore my projects","#projects")}</div></section>
 <div hidden class="knot">
 <button class="sculpture" type="button" aria-label="Change shape. Drag or use arrow keys to rotate."><canvas aria-hidden="true"></canvas></button>
+<div class="render-mode" role="group" aria-label="Rendering style">[ <button type="button" data-render="particles" aria-pressed="true">particles</button> / <button type="button" data-render="ascii" aria-pressed="false">ascii</button> ]</div>
 <div class="knot-hint">drag to turn · <span class="action">click</span><span class="touch-action">tap</span> to reshape
 <button type="button" class="mute">[ mute ]</button></div>
 </div>
@@ -65,8 +71,10 @@ function render(projects) {
 <section class="other-work" aria-labelledby="other-heading"><div class="section-heading"><h2 id="other-heading">Other work</h2>${link("Ongoing projects on GitHub","https://github.com/masalaempire")}</div><ul class="project-index">${projects.filter(p=>!p.featured).map(row).join("\n")}</ul></section>
 ${bio}`,{showCredit:true});
  files["projects.html"]=shell("projects","All projects by Simon.",`<header class="work-heading"><div><h1>Project index</h1><p>Apps, websites &amp; games.</p></div>${link("View gallery","index.html")}</header><ul class="project-index full-index">${projects.map(row).join("\n")}</ul><p class="index-note">New work and updates on ${link("GitHub","https://github.com/masalaempire")}.</p>`,{type:"index-page"});
- files["about.html"]=shell("About","A little about Simon.",`<header class="simple-heading"><h1>About</h1></header><div class="short-copy"><p class="lead">I’m Simon, also known as SimonLM. I’m a student interested in computer science and design.</p><p>I make apps, websites, and games. I write C++ for competitive programming and Swift for Mac apps.</p><p>Outside that, I play piano, listen to records, and play Elite Dangerous. I like spare, industrial design.</p><p>I’m really interested in how computers, games, and design come together. I play a lot of Star Citizen. It’s my favorite game and a big inspiration for me.</p><p class="pronouns">He / they.</p>${link("See my projects","index.html")}</div>`,{active:"about",type:"secondary-page"});
- files["contact.html"]=shell("Contact","Email and social links for Simon.",`<header class="simple-heading"><h1>Contact</h1></header>${link("simonlm@simonlm.one",email)}<ul class="social-links">${socials.map(([name,url,handle])=>`<li>${link(name,url)} <span class="handle">${e(handle)}</span></li>`).join("\n")}</ul>`,{active:"contact",type:"secondary-page"});
+ files["playground.html"]=shell("playground","Interactive ASCII experiments by Simon.",playground,{active:"playground",type:"playground-page",art:"playground"});
+ const interest=(mode,text)=>`<button type="button" data-art="${mode}">${text}</button>`;
+ files["about.html"]=shell("About","A little about Simon.",`<header class="simple-heading"><h1>About</h1></header><div class="short-copy"><p class="lead">I’m Simon, also known as SimonLM. I’m a student interested in ${interest("chip","computer science")} and design.</p><p>I make apps, websites, and games. I write C++ for competitive programming and Swift for Mac apps.</p><p>Outside that, I play ${interest("vinyl","piano")}, listen to ${interest("vinyl","records")}, and play ${interest("planet","Elite Dangerous")}. I like spare, industrial design.</p><p>I’m really interested in how computers, games, and design come together. I play a lot of ${interest("planet","Star Citizen")}. It’s my favorite game and a big inspiration for me.</p><p class="pronouns">He / they.</p>${link("See my projects","index.html")}</div><figure class="interest-art" hidden></figure>`,{art:"about",active:"about",type:"secondary-page"});
+ files["contact.html"]=shell("Contact","Email and social links for Simon.",`<header class="simple-heading"><h1>Contact</h1></header>${link("simonlm@simonlm.one",email)}<ul class="social-links">${socials.map(([name,url,handle])=>`<li>${link(name,url)} <span class="handle">${e(handle)}</span></li>`).join("\n")}</ul><figure class="radar" hidden></figure>`,{art:"radar",active:"contact",type:"secondary-page"});
  featured.forEach((p,i)=>{
  const next=featured[(i+1)%featured.length];
  files[`projects/${p.slug}.html`]=shell(p.name,p.description,`<header class="project-heading"><p>${e(p.category)}${p.status==="in-progress"?" · In progress":""}</p><h1>${e(p.name)}</h1><div class="project-introduction"><p>${e(p.description)}</p><div class="project-links">${p.url?`${link(p.action||"Visit project",p.url)}`:""}${p.source?`${link("Source",p.source)}`:""}</div></div></header>
@@ -90,7 +98,8 @@ for (const project of projects) {
   for (const key of ['url', 'source']) if (project[key] && !/^https:\/\//.test(project[key])) throw new Error('Use HTTPS URLs: ' + project.slug);
   if (project.featured && (!project.image || !project.alt || !project.width || !project.height)) throw new Error('Featured project needs an image, alt text, and dimensions: ' + project.slug);
 }
-const files = render(projects);
+const playground = await readFile(resolve(root, 'playground.fragment.html'), 'utf8');
+const files = render(projects, playground);
 for (const [path, content] of Object.entries(files)) {
   await mkdir(dirname(resolve(root, path)), { recursive: true });
   await writeFile(resolve(root, path), content);

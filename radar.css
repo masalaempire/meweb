@@ -1,0 +1,75 @@
+/* The list is the source of truth. The scope is a second way to visit it. */
+.radar {
+  width: min(100%, 28rem);
+  margin: 2rem auto var(--line);
+  font-size: .6875rem;
+}
+.radar-scope { position: relative; aspect-ratio: 1; }
+.radar canvas { display: block; width: 100%; height: 100%; }
+.radar-signal {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.radar-signal::before {
+  content: "*";
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  font-size: 1rem;
+  font-weight: bold;
+  background: var(--paper);
+}
+.radar-signal span {
+  position: relative;
+  top: 1.25em;
+  padding-inline: .35em;
+  background: var(--paper);
+}
+.radar-signal:hover { text-decoration: none; }
+.radar-signal.is-active::before { content: "[*]"; width: 3ch; }
+.radar-signal.is-active span, .social-links a.is-active {
+  color: var(--paper);
+  background: var(--ink);
+}
+.radar figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+.radar button {
+  font: inherit;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  border: 0;
+  padding: .5rem 0 .5rem .5rem;
+}
+.radar button:hover { text-decoration: underline; }
+.radar button:focus-visible { outline: 1px dashed; }
+@media (min-width: 58rem) {
+  .document:has(.radar:not([hidden])) {
+    position: relative;
+    max-width: none;
+    --scope: min(100vw - 40rem, 36rem);
+    min-height: calc(var(--scope) + 1rem);
+  }
+  .secondary-page:has(.radar) { max-width: 30rem; }
+  .radar {
+    position: absolute;
+    width: var(--scope);
+    left: calc(50% + 16rem);
+    transform: translateX(-50%);
+    top: -1.5rem;
+    margin: 0;
+  }
+}

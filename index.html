@@ -8,16 +8,18 @@
 <meta name="theme-color" content="#f7f7f8">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="styles.css">
+<script type="module" src="site.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="layout">
 <header class="masthead">
-<div><a class="name" href="index.html">SimonLM / Simon Qian</a>
+<div><a class="name" href="index.html">SimonLM / Simon Qian</a><button type="button" class="prompt-key" aria-label="Open terminal" aria-haspopup="dialog" hidden></button>
 <p>Apps, websites &amp; games.</p></div>
 <nav aria-label="Main navigation">
 <div>[ <a href="index.html#projects" aria-current="page">Projects</a> ]</div>
 <div>[ <a href="about.html">About</a> / <a href="contact.html">Contact</a> ]</div>
+<div>[ <a href="playground.html">Playground</a> ]</div>
 <div>[ <a href="mailto:simonlm@simonlm.one">Email</a> ]</div>
 </nav>
 </header>
@@ -26,6 +28,7 @@
 <main id="main" class="" tabindex="-1"><section class="landing-intro" aria-labelledby="intro-title"><h1 id="intro-title">Hello, I’m SimonLM.</h1><div class="intro-bottom"><p>I make apps, websites, and games.<br> I’m a student interested in computer science and design.</p><a class="md" aria-label="Explore my projects" href="#projects">[Explore my projects](<u>#projects</u>)</a></div></section>
 <div hidden class="knot">
 <button class="sculpture" type="button" aria-label="Change shape. Drag or use arrow keys to rotate."><canvas aria-hidden="true"></canvas></button>
+<div class="render-mode" role="group" aria-label="Rendering style">[ <button type="button" data-render="particles" aria-pressed="true">particles</button> / <button type="button" data-render="ascii" aria-pressed="false">ascii</button> ]</div>
 <div class="knot-hint">drag to turn · <span class="action">click</span><span class="touch-action">tap</span> to reshape
 <button type="button" class="mute">[ mute ]</button></div>
 </div>
@@ -61,6 +64,7 @@
 <section class="small-about" aria-labelledby="about-heading"><h2 id="about-heading">A little about me</h2><div><p>I’m Simon, a student interested in computer science and design. I also play piano and spend time in space games.</p><a class="md" aria-label="More about me" href="about.html">[More about me](<u>about.html</u>)</a></div></section></main>
 <footer class="footer"><p>~*~</p><a class="md" aria-label="GitHub" href="https://github.com/masalaempire">[GitHub](<u>https://github.com/masalaempire</u>)</a><br><a class="md" aria-label="Email" href="mailto:simonlm@simonlm.one">[Email](<u>mailto:simonlm@simonlm.one</u>)</a>
 <p class="credit">Thanks to <a class="md" aria-label="Pierre Computer Company" href="https://pierre.computer/">[Pierre Computer Company](<u>https://pierre.computer/</u>)</a> for the design inspiration.</p>
+<div class="robot-track" aria-hidden="true"><span class="walker">[o.o]<br> /|\<br> / \</span></div>
 </footer>
 </div>
 </div>

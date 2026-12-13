@@ -278,7 +278,53 @@ canvas.addEventListener('pointermove', pointAt);
 canvas.addEventListener('pointerleave', releaseDots);
 canvas.addEventListener('pointercancel', releaseDots);
 
+// Both modes share projection, mouse displacement, morphs and audio. Resolve
+// the nearest surface per character cell to keep crossings legible in ASCII.
+const modes = [...panel.querySelectorAll('[data-render]')];
+let ascii = false, mix = 0, cols, rows, cell, zBuffer, tones;
+const ramp = '.:-=+*#%@';
+function fitGrid() {
+  cols = Math.min(98, Math.max(48, Math.floor(canvas.clientWidth / 6.7)));
+  cell = 500 / cols;
+  rows = Math.ceil(cols * .6);
+  zBuffer = new Float32Array(rows * cols);
+  tones = new Uint8Array(rows * cols);
+}
+function selectMode(mode, initial = false) {
+  ascii = mode === 'ascii';
+  for (const item of modes) item.setAttribute('aria-pressed', String((item.dataset.render === 'ascii') === ascii));
+  if (initial || reduced.matches) mix = Number(ascii);
+  else schedule();
+}
+for (const item of modes) item.onclick = () => {
+  selectMode(item.dataset.render);
+  try { localStorage.setItem('knot-render', item.dataset.render); } catch {}
+};
+try { selectMode(localStorage.getItem('knot-render'), true); } catch {}
+
+function printGrid() {
+  ctx.globalAlpha = mix;
+  ctx.font = (cell / .602) + 'px Menlo, Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let row = 0; row < rows; row++) {
+    const line = [];
+    for (let col = 0; col < cols; col++) {
+      const q = row * cols + col;
+      const depth = zBuffer[q];
+      // Leave a hairline of paper where an overlapping strand recedes.
+      const behind = (col && zBuffer[q-1] > depth+1.05) ||
+        (col+1 < cols && zBuffer[q+1] > depth+1.05) ||
+        zBuffer[q-cols] > depth+1.3 || zBuffer[q+cols] > depth+1.3;
+      line.push(depth === -Infinity || behind ? ' ' : ramp[tones[q]]);
+    }
+    ctx.fillText(line.join(''), 0, (row+.5-rows/2)*cell/.602, 500);
+  }
+}
+
 function draw() {
+  if (!zBuffer) fitGrid();
+  if (mix) zBuffer.fill(-Infinity);
   const c = cos(yaw), s = sin(yaw), u = cos(pitch), v = sin(pitch);
   const scale = canvas.width / 500;
   ctx.setTransform(scale, 0, 0, scale, canvas.width/2, canvas.height/2);
@@ -291,7 +337,7 @@ function draw() {
     if (nz < 0) continue;
     const distance = v*y + u*depth;
     const size = 1.65 + distance*.23 + (1-nz)*.55;
-    ctx.globalAlpha = .69 + distance*.08;
+
     let px = (c*x + s*z)*61, py = (u*y - v*depth)*61;
     // A shifting edge moves groups of dots together. Smaller eddies separate neighbors.
     if (cursor.strength) {
@@ -309,8 +355,24 @@ function draw() {
         py += (dy*push + dx*drift) * weight;
       }
     }
-    ctx.fillRect(px, py, size, size);
+    if (mix < 1) {
+      ctx.globalAlpha = (1-mix)*(.69 + distance*.08);
+      ctx.fillRect(px, py, size, size);
+    }
+    if (mix) {
+      const col = Math.floor(cols/2 + px/cell);
+      const row = Math.floor(rows/2 + py*.602/cell);
+      if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
+      const q = row*cols + col;
+      if (zBuffer[q] >= distance) continue;
+      zBuffer[q] = distance;
+      const nx = c*current[i+3] + s*current[i+5];
+      const ny = u*current[i+4] - v*(c*current[i+5] - s*current[i+3]);
+      const light = Math.max(0, -.48*nx - .62*ny + .62*nz);
+      tones[q] = Math.round(8*Math.min(1, Math.max(0, .91 - .86*light + distance*.036)));
+    }
   }
+  if (mix) printGrid();
 }
 
 function schedule() {
@@ -321,9 +383,14 @@ function tick(time) {
   if (!visible || document.hidden) return;
   const dt = Math.min(64, time - lastTime);
   // Limit idle redraws, but respond at the display rate during interaction.
-  if (!drag && !start && !cursor.strength && !cursor.active &&
+  if (mix === Number(ascii) && !drag && !start && !cursor.strength && !cursor.active &&
       !reduced.matches && !vx && !vy && dt < 32) return schedule();
   lastTime = time;
+  if (mix !== Number(ascii)) {
+    const step = reduced.matches ? 1 : dt / 300;
+    mix = ascii ? Math.min(1, mix + step) : Math.max(0, mix - step);
+    schedule();
+  }
   if (!reduced.matches && cursor.strength) flow += dt * .0016;
   const target = cursor.active ? 1 : 0;
   cursor.strength += (target - cursor.strength) *
@@ -414,6 +481,7 @@ panel.hidden = false;
 unlock();
 updateMute();
 new ResizeObserver(() => {
+  fitGrid();
   canvas.width = canvas.height = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 3));
   draw();
 }).observe(canvas);

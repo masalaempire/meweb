@@ -1,0 +1,43 @@
+/* Keep the biography readable with scripts disabled. */
+.short-copy [data-art], .interest-art button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.interest-art:not([hidden]), .interest-art canvas { display: block; width: 100%; }
+.interest-art { margin: 2rem auto 0; }
+.interest-art canvas { aspect-ratio: 10 / 7; }
+.interest-art figcaption { text-align: center; margin: .75rem 0 0; }
+.interest-art button { padding: .3rem .18rem; cursor: pointer; }
+.short-copy:has(+ .interest-art:not([hidden])) [data-art] {
+  cursor: pointer;
+  text-decoration: underline dotted #888;
+  text-underline-offset: .2em;
+}
+.short-copy [data-art]:is(:hover, :focus-visible),
+.interest-art button:is(:hover, [aria-pressed="true"]) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.short-copy [data-art]:focus-visible, .interest-art button:focus-visible {
+  outline: 1px dashed currentColor;
+  outline-offset: 2px;
+}
+@media (min-width: 58rem) {
+  .document:has(.interest-art:not([hidden])) { max-width: none; }
+  .secondary-page:has(.interest-art:not([hidden])) {
+    display: grid;
+    grid-template-columns: 30rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3rem, 6vw, 8rem);
+  }
+  .secondary-page:has(.interest-art) .short-copy { grid-column: 1; }
+  .interest-art {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-block: auto;
+    max-width: 48rem;
+  }
+}
