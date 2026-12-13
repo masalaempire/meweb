@@ -1,6 +1,8 @@
 // Only predefined actions and in-memory files. Never interpret input as code or HTML.
 import { makeScene } from './terminal-art.js';
 
+import { setupWindow } from './terminal-window.js';
+
 const launcher = document.querySelector('.prompt-key');
 const base = document.querySelector('.name').href;
 const pages = new Map([
@@ -10,7 +12,7 @@ const pages = new Map([
 const scenes = ['saturn','rain','ocean','reef','vinyl','image','camera'];
 const commands = [
   'help','ls','pwd','cd','cat','tree','open','play','scenes','man','neofetch',
-  'whoami','date','echo','clear','exit','credits', ...pages.keys()
+  'fullscreen','whoami','date','echo','clear','exit','credits', ...pages.keys()
 ];
 const art = new Map([
   ['donut','spinning torus'], ['pipes','endless plumbing'], ['bonsai','grow a little tree'],
@@ -24,6 +26,7 @@ const help = [
   'play [scene]   open the playground',
   'scenes         list scenes',
   'neofetch       session info',
+  'fullscreen     toggle window size',
   'man simon      read the manual',
   'whoami  date  echo  credits  clear  exit',
   'Tab completes / Ctrl+C interrupts'
@@ -118,13 +121,18 @@ launcher.addEventListener('click', () => {
   dialog.className = 'terminal';
   dialog.setAttribute('aria-label', 'SimonLM terminal');
   dialog.innerHTML = `
-    <header>SIMONLM / TERMINAL <button type="button" aria-label="Close terminal">[ esc ]</button></header>
+    <header><span>SIMONLM / TERMINAL</span>
+      <button type="button" class="term-toggle" aria-label="Maximize terminal">[ + ]</button>
+      <button type="button" class="term-close" aria-label="Close terminal">[ esc ]</button>
+    </header>
     <pre role="log" aria-live="polite"></pre>
-    <pre class="term-art" role="img" hidden></pre>
+    <div class="term-stage" hidden><pre class="term-art" role="img"></pre></div>
+    <button type="button" class="term-grip" aria-label="Resize terminal with arrow keys" title="Drag or use arrow keys to resize">◢</button>
     <button class="term-stop" hidden>[ Ctrl+C / stop ]</button>
     <form><label><span>~ $</span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command" maxlength="128"></label></form>`;
   document.body.append(dialog);
   const log = dialog.querySelector('pre');
+  const stage = dialog.querySelector('.term-stage');
   const screen = dialog.querySelector('.term-art');
   const stop = dialog.querySelector('.term-stop');
   const form = dialog.querySelector('form');
@@ -139,8 +147,8 @@ launcher.addEventListener('click', () => {
   };
   function interrupt() {
     clearInterval(timer);
-    say(screen.hidden ? prompt.textContent+' '+input.value+'^C' : '^C');
-    screen.hidden = stop.hidden = true;
+    say(stage.hidden ? prompt.textContent+' '+input.value+'^C' : '^C');
+    stage.hidden = stop.hidden = true;
     log.hidden = form.hidden = false;
     log.scrollTop = log.scrollHeight;
     input.value = '';
@@ -151,7 +159,7 @@ launcher.addEventListener('click', () => {
     const render = makeScene(name);
     const start = performance.now();
     screen.setAttribute('aria-label',art.get(name));
-    screen.hidden = stop.hidden = false;
+    stage.hidden = stop.hidden = false;
     log.hidden = form.hidden = true;
     stop.focus();
     const draw = () => {
@@ -174,6 +182,7 @@ launcher.addEventListener('click', () => {
     if (pages.has(cmd)) return visit(pages.get(cmd));
     if (art.has(cmd)) return animate(cmd);
     switch (cmd) {
+      case 'fullscreen': return maximize();
       case 'help': return say(help);
       case 'pwd': return say(fs.pwd());
       case 'ls': case 'tree': case 'cat': case 'cd': {
@@ -247,14 +256,14 @@ launcher.addEventListener('click', () => {
   }
   dialog.onkeydown = event => {
     const c = event.code==='KeyC' || event.key.toLowerCase()==='c' || event.key==='\x03';
-    if (c && (event.ctrlKey || (event.metaKey && !screen.hidden))) {
+    if (c && (event.ctrlKey || (event.metaKey && !stage.hidden))) {
       event.preventDefault();
       interrupt();
     }
   };
   // Some webviews deliver a copy action instead of the shortcut keydown.
   dialog.oncopy = event => {
-    if (!screen.hidden && !window.getSelection()?.toString()) {
+    if (!stage.hidden && !window.getSelection()?.toString()) {
       event.preventDefault();
       interrupt();
     }
@@ -270,8 +279,9 @@ launcher.addEventListener('click', () => {
     input.value = history[position] || '';
   };
   stop.onclick = interrupt;
-  dialog.querySelector('header button').onclick = () => dialog.close();
+  dialog.querySelector('.term-close').onclick = () => dialog.close();
   dialog.onclose = () => { clearInterval(timer); dialog.remove(); launcher.focus({preventScroll:true}); };
   dialog.showModal();
+  const maximize = setupWindow(dialog);
   input.focus();
 });
