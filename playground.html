@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>playground</title>
+<meta name="description" content="Interactive ASCII experiments by Simon.">
+<meta name="theme-color" content="#f7f7f8">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="site.js"></script>
+<link rel="stylesheet" href="playground.css">
+<script type="module" src="playground.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout">
+<header class="masthead">
+<div><a class="name" href="index.html">SimonLM / Simon Qian</a><button type="button" class="prompt-key" aria-label="Open terminal" aria-haspopup="dialog" hidden></button>
+<p>Apps, websites &amp; games.</p></div>
+<nav aria-label="Main navigation">
+<div>[ <a href="index.html#projects">Projects</a> ]</div>
+<div>[ <a href="about.html">About</a> / <a href="contact.html">Contact</a> ]</div>
+<div>[ <a href="playground.html" aria-current="page">Playground</a> ]</div>
+<div>[ <a href="mailto:simonlm@simonlm.one">Email</a> ]</div>
+</nav>
+</header>
+<div class="document">
+<p>~*~ © 2026 Simon ~*~</p>
+<main id="main" class="playground-page" tabindex="-1"><h1>Playground</h1>
+<section class="lab" aria-label="ASCII playground" hidden>
+  <div class="lab-row">
+    <button id="back-scene" aria-label="Previous scene">[ prev ]</button>
+    <select id="scene" aria-label="Choose a scene">
+      <option value="saturn">saturn rise</option>
+      <option value="rain">tokyo rain</option>
+      <option value="ocean">ocean sunset</option>
+      <option value="reef">deep reef</option>
+      <option value="vinyl">vinyl</option>
+      <option value="camera">ascii camera</option>
+      <option value="image">image to ascii</option>
+    </select>
+    <button id="next-scene" aria-label="Next scene">[ next ]</button>
+  </div>
+  <canvas id="screen" role="img"></canvas>
+  <div class="lab-row lab-tools">
+    <label id="dial"><span></span> <input type="range" min="0" max="100"></label>
+    <div class="lab-buttons">
+      <button id="freeze">[ pause ]</button>
+      <button id="random-scene">[ random ]</button>
+      <button id="expand-scene">[ fullscreen ]</button>
+    </div>
+  </div>
+  <div class="lab-row lab-media" hidden>
+    <button id="camera-toggle">[ start camera ]</button>
+    <button id="choose-image">[ choose image ]</button>
+    <input type="file" id="local-image" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden>
+    <button id="save-ascii" disabled>[ save .txt ]</button>
+    <span role="status" id="scene-status"></span>
+  </div>
+  <p id="source-credit">Scenes from <a href="https://ascii.rest/">ascii.rest</a> · <a href="scenes/LICENSE.txt">MIT license</a></p>
+</section>
+<noscript>Enable JavaScript to use the ASCII playground.</noscript>
+</main>
+<footer class="footer"><p>~*~</p><a class="md" aria-label="GitHub" href="https://github.com/masalaempire">[GitHub](<u>https://github.com/masalaempire</u>)</a><br><a class="md" aria-label="Email" href="mailto:simonlm@simonlm.one">[Email](<u>mailto:simonlm@simonlm.one</u>)</a>
+<div class="robot-track" aria-hidden="true"><span class="walker">[o.o]<br> /|\<br><span class="feet"> / \</span></span></div>
+</footer>
+</div>
+</div>
+</body>
+</html>

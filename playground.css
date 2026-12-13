@@ -1,0 +1,62 @@
+.document:has(.playground-page) { max-width: none; }
+.lab {
+  width: min(100%, 86rem, max(50rem, 200svh - 42rem));
+  color: var(--ink);
+  background: var(--paper);
+}
+.lab [hidden] { display: none; }
+.lab-row, .lab-buttons, #dial {
+  display: flex;
+  align-items: center;
+  gap: .35rem 1rem;
+  flex-wrap: wrap;
+}
+.lab-row { justify-content: center; }
+.lab-tools { justify-content: space-between; }
+.lab-media { justify-content: flex-start; margin-top: .5rem; }
+.lab button, #scene {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 0;
+  padding: .35rem 0;
+  background: transparent;
+}
+#scene { font-weight: bold; text-transform: uppercase; text-align: center; }
+.lab button:hover:enabled { text-decoration: underline; text-underline-offset: 2px; }
+.lab button:disabled, #scene-status { color: var(--muted); cursor: default; }
+.lab :focus-visible { outline: 1px dashed; outline-offset: 3px; }
+#dial { gap: 1ch; min-height: 2rem; }
+#dial input { width: 8rem; accent-color: var(--ink); cursor: ew-resize; }
+#screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  object-fit: contain;
+  margin: .55rem 0;
+}
+.lab.expanded, .lab:fullscreen {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+}
+.lab.expanded #screen, .lab:fullscreen #screen { flex: 1 1 0; min-height: 10rem; }
+body:has(.lab.expanded) { overflow: hidden; }
+@media (max-width: 44rem) {
+  .lab-tools { justify-content: center; flex-direction: column; }
+  .lab-buttons, .lab-row { column-gap: .75rem; }
+  .lab-media { justify-content: center; }
+  #scene { max-width: 43%; }
+}
+
+#source-credit { color: var(--muted); margin-top: .5rem; }
+#source-credit a { text-decoration: underline; text-underline-offset: 2px; }
+.lab.expanded #source-credit, .lab:fullscreen #source-credit { display: none; }
