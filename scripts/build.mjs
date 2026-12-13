@@ -10,7 +10,7 @@ function render(projects, playground) {
    ? `<a class="md" aria-label="${e(label)}" href="${e(url)}">[${e(label)}](<u>${e(url)}</u>)</a>`
    : e(label);
  const email="mailto:simonlm@simonlm.one";
- const shell=(title,description,body,{prefix="",active="work",type="",showCredit=false,art=""}={})=>{
+ const shell=(title,description,body,{prefix="",active="work",type="",home=false,art=""}={})=>{
  return `<!doctype html>
 <html lang="en">
 <head>
@@ -34,14 +34,14 @@ function render(projects, playground) {
 <nav aria-label="Main navigation">
 <div>[ <a href="${prefix}index.html#projects"${active==="work"?' aria-current="page"':""}>Projects</a> ]</div>
 <div>[ <a href="${prefix}about.html"${active==="about"?' aria-current="page"':""}>About</a> / <a href="${prefix}contact.html"${active==="contact"?' aria-current="page"':""}>Contact</a> ]</div>
-<div>[ <a href="${prefix}playground.html"${active==="playground"?' aria-current="page"':""}>Playground</a> ]</div>
+<div>${home?'<button class="play-hint" type="button" aria-label="Dismiss Playground hint" title="Dismiss" hidden>try it <span aria-hidden="true">--&gt;</span></button>':""}[ <a href="${prefix}playground.html"${active==="playground"?' aria-current="page"':""}>Playground</a> ]</div>
 <div>[ <a href="${email}">Email</a> ]</div>
 </nav>
 </header>
 <div class="document">
 <p>~*~ © 2026 Simon ~*~</p>
 <main id="main" class="${type}" tabindex="-1">${body}</main>
-<footer class="footer"><p>~*~</p>${link("GitHub","https://github.com/masalaempire")}<br>${link("Email",email)}${showCredit?`
+<footer class="footer"><p>~*~</p>${link("GitHub","https://github.com/masalaempire")}<br>${link("Email",email)}${home?`
 <p class="credit">Thanks to ${link("Pierre Computer Company","https://pierre.computer/")} for the design inspiration.</p>`:""}
 <div class="robot-track" aria-hidden="true"><span class="walker">[o.o]<br> /|\\<br><span class="feet"> / \\</span></span></div>
 </footer>
@@ -61,7 +61,7 @@ function render(projects, playground) {
  files["index.html"]=shell("Home","Apps, websites, and games by Simon.",`<section class="landing-intro" aria-labelledby="intro-title"><h1 id="intro-title">Hello, I’m SimonLM.</h1><div class="intro-bottom"><p>I make apps, websites, and games.<br> I’m a student interested in computer science and design.</p>${link("Explore my projects","#projects")}</div></section>
 <div hidden class="knot">
 <button class="sculpture" type="button" aria-label="Change shape. Drag or use arrow keys to rotate."><canvas aria-hidden="true"></canvas></button>
-<div class="render-mode" role="group" aria-label="Rendering style">[ <button type="button" data-render="particles" aria-pressed="true">particles</button> / <button type="button" data-render="ascii" aria-pressed="false">ascii</button> ]</div>
+<div class="render-mode" role="group" aria-label="Rendering style">[ <button type="button" data-render="particles" aria-pressed="false">particles</button> / <button type="button" data-render="ascii" aria-pressed="true">ascii</button> ]</div>
 <div class="knot-hint">drag to turn · <span class="action">click</span><span class="touch-action">tap</span> to reshape
 <button type="button" class="mute">[ mute ]</button></div>
 </div>
@@ -69,7 +69,7 @@ function render(projects, playground) {
 <header class="work-heading" id="projects" tabindex="-1"><div><h2>Projects</h2><p>Things I’ve been making.</p></div>${link("View index","projects.html")}</header>
 <ul class="project-index">${featured.map(row).join("\n")}</ul>
 <section class="other-work" aria-labelledby="other-heading"><div class="section-heading"><h2 id="other-heading">Other work</h2>${link("Ongoing projects on GitHub","https://github.com/masalaempire")}</div><ul class="project-index">${projects.filter(p=>!p.featured).map(row).join("\n")}</ul></section>
-${bio}`,{showCredit:true});
+${bio}`,{home:true});
  files["projects.html"]=shell("projects","All projects by Simon.",`<header class="work-heading"><div><h1>Project index</h1><p>Apps, websites &amp; games.</p></div>${link("View gallery","index.html")}</header><ul class="project-index full-index">${projects.map(row).join("\n")}</ul><p class="index-note">New work and updates on ${link("GitHub","https://github.com/masalaempire")}.</p>`,{type:"index-page"});
  files["playground.html"]=shell("playground","Interactive ASCII experiments by Simon.",playground,{active:"playground",type:"playground-page",art:"playground"});
  const interest=(mode,text)=>`<button type="button" data-art="${mode}">${text}</button>`;

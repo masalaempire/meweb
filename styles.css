@@ -250,3 +250,25 @@ figcaption { margin-top: .5rem; }
   .feet { display: inline-block; transform-origin: 2.5ch; animation: stride .52s steps(2) infinite; }
   .robot-track:hover :is(.walker,.feet) { animation-play-state: paused; }
 }
+
+/* The hint and the Playground link are separate click targets. */
+.play-hint {
+  appearance: none;
+  border: 0;
+  background: var(--paper);
+  padding: 0 1.5ch 0 .5ch;
+  cursor: pointer;
+  color: var(--muted);
+  font: inherit;
+  font-size: .6875rem;
+  vertical-align: baseline;
+}
+.play-hint span { display: inline-block; color: var(--ink); }
+.play-hint:is(:hover, :focus-visible) { color: var(--ink); }
+@keyframes point-right {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(.75ch); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play-hint span { animation: point-right 1.4s steps(4) infinite; }
+}

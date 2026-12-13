@@ -281,7 +281,7 @@ canvas.addEventListener('pointercancel', releaseDots);
 // Both modes share projection, mouse displacement, morphs and audio. Resolve
 // the nearest surface per character cell to keep crossings legible in ASCII.
 const modes = [...panel.querySelectorAll('[data-render]')];
-let ascii = false, mix = 0, cols, rows, cell, zBuffer, tones;
+let ascii = true, mix = 1, cols, rows, cell, zBuffer, tones;
 const ramp = '.:-=+*#%@';
 function fitGrid() {
   cols = Math.min(98, Math.max(48, Math.floor(canvas.clientWidth / 6.7)));
@@ -300,7 +300,17 @@ for (const item of modes) item.onclick = () => {
   selectMode(item.dataset.render);
   try { localStorage.setItem('knot-render', item.dataset.render); } catch {}
 };
-try { selectMode(localStorage.getItem('knot-render'), true); } catch {}
+try {
+  if (localStorage.getItem('knot-render') === 'particles') selectMode('particles', true);
+} catch {}
+
+const hint = document.querySelector('.play-hint');
+try { hint.hidden = localStorage.getItem('play-hint-dismissed') === 'yes'; }
+catch { hint.hidden = false; }
+hint.onclick = () => {
+  hint.hidden = true;
+  try { localStorage.setItem('play-hint-dismissed', 'yes'); } catch {}
+};
 
 // Some projected samples fall just over a column apart. Interpolate only
 // between neighbors at similar depths, keeping the outline and crossings open.
