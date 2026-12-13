@@ -49,10 +49,9 @@ function filesystem() {
   const root = new Map([
     ['commands.txt', {text: [
       'COMMAND INDEX', help, '', 'Pages', [...pages.keys()].join('  '),
-      '', 'All commands', [...commands,...secrets.keys()].sort().join('  '),
-      '', 'Aliases: pieere = pierre, credeits = credits'
+      '', 'All commands', [...commands,...secrets.keys()].sort().join('  ')
     ].join('\n')}],
-    ['SUPER SECERT DO NOT OPEN', {text: 'You opened it.\n\n' +
+    ['SUPER SECRET DO NOT OPEN.txt', {text: 'You opened it.\n\n' +
       [...secrets].map(([name,desc]) => name.padEnd(9)+desc).join('\n') + '\n\nCtrl+C returns to the prompt.'}],
     ['about.txt', {text: manual}], ['credits.txt', {text: credits}],
     ['pages', new Map([...pages].map(([name,url]) => [name,{text: url,url}]))],
@@ -210,8 +209,8 @@ launcher.addEventListener('click', () => {
       case 'neofetch': return say(neofetch());
       case 'man': return say(arg==='simon' ? manual : 'Try man simon.');
       case 'sudo': return say('You Wish.');
-      case 'pieere': case 'pierre': return say(tribute);
-      case 'credeits': case 'credits': return say(credits);
+      case 'pierre': return say(tribute);
+      case 'credits': return say(credits);
       case 'robot': return say('  [o.o]  /\n  /|_|--\n   / >');
       default: say('Unknown command. Try help.');
     }
