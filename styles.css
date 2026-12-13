@@ -272,3 +272,13 @@ figcaption { margin-top: .5rem; }
 @media (prefers-reduced-motion: no-preference) {
   .play-hint span { animation: point-right 1.4s steps(4) infinite; }
 }
+
+.terminal .term-art {
+  white-space: pre;
+  font-size: min(.8125rem, (100vw - 5rem) / 25, 3svh);
+  line-height: 1.12;
+  height: 17em;
+  text-align: center;
+  font-variant-ligatures: none;
+}
+.terminal .term-stop { min-height: 2rem; }
