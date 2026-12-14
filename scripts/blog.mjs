@@ -73,17 +73,17 @@ function archive(posts) {
 </section>`);
   return `<h1>Blog</h1>
 <div class="archive">
+<aside class="calendar" aria-label="Browse posts by date" hidden>
+  <div class="picker"><button aria-label="Previous month with posts">[&lt;]</button><button></button><button aria-label="Next month with posts">[&gt;]</button></div>
+  <table aria-label="Publication dates"><thead><tr>${['su','mo','tu','we','th','fr','sa'].map(day=>`<th scope="col">${day}</th>`).join('')}</tr></thead><tbody></tbody></table>
+  <div class="clock-line"><span></span><time></time></div>
+  <div class="calendar-tools"><button type="button">[ all posts ]</button><span role="status"></span></div>
+</aside>
 ${pin?`<section class="pin" data-date="${pin.date}">
 <h2><span aria-hidden="true">[*]</span> Pinned · ${time(pin.date)}</h2>
 <a href="${pin.slug}.html">${escape(pin.title)}</a>
 <p>${escape(pin.description)}</p>
 </section>`:''}
-<aside class="calendar" aria-label="Browse posts by date" hidden>
-  <div class="picker"><button aria-label="Previous month with posts">[&lt;]</button><span></span><button aria-label="Next month with posts">[&gt;]</button></div>
-  <table aria-label="Publication dates"><thead><tr>${['su','mo','tu','we','th','fr','sa'].map(day=>`<th scope="col">${day}</th>`).join('')}</tr></thead><tbody></tbody></table>
-  <div class="clock-line"><span></span><time></time></div>
-  <div class="calendar-tools"><button type="button">[ all posts ]</button><span role="status"></span></div>
-</aside>
 <div class="months">${months.join('\n')}</div>
 </div>`;
 }

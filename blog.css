@@ -1,5 +1,6 @@
 /* The archive keeps the same left margin as the project index. */
 [hidden] { display: none !important; }
+html:has(.blog-index) { scrollbar-gutter: stable; }
 .masthead [aria-current] { text-decoration: underline; text-underline-offset: 3px; }
 .document:has(.blog-index) { max-width: none; }
 .blog-index button, .blog-post button {
@@ -25,13 +26,15 @@
 .pin h2::before, .month li::before { content: none; }
 .pin time { color: var(--muted); font-weight: 400; text-transform: lowercase; }
 .pin > a {
+  display: block;
+  width: fit-content;
   font-size: 1.0625rem;
   line-height: 1.5;
   text-wrap: balance;
 }
 .pin p { margin-top: .75rem; max-width: 65ch; }
 .month h2 { margin: 0 0 .375rem; }
-.month + .month, .pin:not([hidden]) ~ .months { margin-top: 1.875rem; }
+.month:not([hidden]) ~ .month, .pin:not([hidden]) ~ .months { margin-top: 1.875rem; }
 .month ul { padding: 0; margin: 0; }
 .month li {
   display: grid;
@@ -57,6 +60,8 @@
   justify-content: space-between;
 }
 .calendar .picker { padding-bottom: .5em; }
+.picker button { min-width: 3.5ch; }
+.picker [aria-pressed="true"] { text-decoration: underline; text-underline-offset: .2em; }
 .calendar button { min-height: 1.75rem; }
 .calendar button:disabled { color: var(--muted); cursor: default; }
 .calendar button:enabled:hover { text-decoration: underline; text-underline-offset: .2em; }
@@ -65,7 +70,7 @@
   table-layout: fixed;
   border-spacing: 0;
   border-block: 1px solid var(--ink);
-  padding-block: .5em .9em;
+  padding-block: .5em .35em;
 }
 .calendar th, .calendar td { padding: 0; text-align: center; font-weight: normal; }
 .calendar td { color: var(--muted); height: 1.75rem; }
@@ -102,10 +107,8 @@
     top: 2.5rem;
   }
 }
-@media (max-width: 56.999rem) {
-  .calendar { margin-inline: auto; font-size: 1rem; }
-  .pin:not([hidden]) ~ .months { margin-top: 0; }
-  .calendar[hidden] ~ .months { margin-top: 1.875rem; }
+@media (width < 57rem) {
+  .calendar { margin: 0 auto 1.5rem; font-size: 1rem; }
   .month li { padding-block: .32rem; }
 }
 

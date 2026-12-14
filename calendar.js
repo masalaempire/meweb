@@ -3,7 +3,7 @@ const posts = [...document.querySelectorAll('.archive [data-date]')];
 const days = [...new Set(posts.map(post => post.dataset.date))].sort();
 const months = [...new Set(days.map(day => day.slice(0, 7)))];
 const calendar = document.querySelector('.calendar');
-const [prev, next] = calendar.querySelectorAll('.picker button');
+const [prev, monthButton, next] = calendar.querySelectorAll('.picker button');
 const reset = calendar.querySelector('.calendar-tools button');
 const status = calendar.querySelector('[role="status"]');
 const tbody = calendar.querySelector('tbody');
@@ -28,13 +28,18 @@ function render() {
   const index = months.indexOf(month);
   const first = new Date(month + '-01');
   const title = monthName.format(first).toLowerCase();
-  calendar.querySelector('.picker span').textContent = title;
+  monthButton.textContent = title;
+  monthButton.setAttribute('aria-label', 'Posts in ' + title);
+  monthButton.setAttribute('aria-pressed', String(filter === month));
+  monthButton.onclick = () => choose(filter === month ? '' : month);
   calendar.querySelector('table').setAttribute('aria-label', 'Posts in ' + title);
+  const focused = document.activeElement;
   prev.disabled = index === 0;
   next.disabled = index === months.length - 1;
   prev.onclick = () => choose(months[index - 1]);
   next.onclick = () => choose(months[index + 1]);
   reset.disabled = !filter;
+  if ([prev, next, reset].includes(focused) && focused.disabled) monthButton.focus({ preventScroll: true });
 
   let count = 0;
   for (const post of posts) {
@@ -44,7 +49,7 @@ function render() {
   for (const group of document.querySelectorAll('.month')) {
     group.hidden = !group.querySelector('li:not([hidden])');
   }
-  status.textContent = count + (count === 1 ? ' post' : ' posts') + (filter ? ' / ' + posts.length : '');
+  status.textContent = (filter ? count + ' of ' : '') + posts.length + (posts.length === 1 ? ' post' : ' posts');
 
   // A day is a calendar date, never a timestamp in the visitor's time zone.
   const current = days.filter(day => day.startsWith(filter)).at(-1);
@@ -54,9 +59,9 @@ function render() {
   const offset = first.getUTCDay();
   const last = new Date(month + '-01');
   last.setUTCMonth(last.getUTCMonth() + 1, 0);
-  const cells = Math.ceil((offset + last.getUTCDate()) / 7) * 7;
+  // Leave room for a sixth week so switching months never moves the controls.
   let row;
-  for (let i = 0; i < cells; i++) {
+  for (let i = 0; i < 42; i++) {
     if (i % 7 === 0) row = tbody.insertRow();
     const cell = row.insertCell();
     const day = i - offset + 1;

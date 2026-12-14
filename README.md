@@ -28,6 +28,6 @@ The calendar reads dates from the generated index. All articles and links work w
 
 ## Design and images
 
-Layout and responsive rules are in `styles.css`. The first three projects have individually arranged image sizes; additional featured projects use a full-width layout by default.
+The shared layout and responsive rules live in `styles.css`. The archive, calendar and article layouts live in `blog.css`.
 
-The project screenshots are existing repository assets, copied without modifying their image content. Images retain their original proportions. The site uses system sans-serif fonts, visible keyboard focus, a skip link, semantic landmarks, and reduced-motion support.
+The project screenshots are existing repository assets, copied without modifying their image content. Images retain their original proportions. The site uses monospace fonts, visible keyboard focus, a skip link, semantic landmarks, and reduced-motion support.
