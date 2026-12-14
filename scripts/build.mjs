@@ -1,8 +1,9 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { readPosts, blogPages } from './blog.mjs';
 
-function render(projects, playground) {
+function render(projects, playground, posts) {
  const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const featured=projects.filter(p=>p.featured);
  const socials=[["GitHub","https://github.com/masalaempire","@masalaempire"],["YouTube","https://www.youtube.com/@SimonLMLD","@SimonLMLD"],["Instagram","https://www.instagram.com/simonlm0608","@simonlm0608"],["X / Twitter","https://x.com/laomengsi","@laomengsi"],["Reddit","https://www.reddit.com/user/SimonLMLD/","u/SimonLMLD"],["Inara","https://simonlm.space","CMDR SimonLM"]];
@@ -10,7 +11,7 @@ function render(projects, playground) {
    ? `<a class="md" aria-label="${e(label)}" href="${e(url)}">[${e(label)}](<u>${e(url)}</u>)</a>`
    : e(label);
  const email="mailto:simonlm@simonlm.one";
- const shell=(title,description,body,{prefix="",active="work",type="",home=false,art=""}={})=>{
+ const shell=(title,description,body,{prefix="",active="work",type="",home=false,art="",css=art}={})=>{
  return `<!doctype html>
 <html lang="en">
 <head>
@@ -21,8 +22,8 @@ function render(projects, playground) {
 <meta name="theme-color" content="#f7f7f8">
 <link rel="icon" href="${prefix}favicon.ico">
 <link rel="stylesheet" href="${prefix}styles.css">
-<script type="module" src="${prefix}site.js"></script>${art?`
-<link rel="stylesheet" href="${art}.css">
+<script type="module" src="${prefix}site.js"></script>${css?`
+<link rel="stylesheet" href="${css}.css">`:""}${art?`
 <script type="module" src="${art}.js"></script>`:""}
 </head>
 <body>
@@ -32,7 +33,7 @@ function render(projects, playground) {
 <div><a class="name" href="${prefix}index.html">SimonLM / Simon Qian</a><button type="button" class="prompt-key" aria-label="Open terminal" aria-haspopup="dialog" hidden></button>
 <p>Apps, websites &amp; games.</p></div>
 <nav aria-label="Main navigation">
-<div>[ <a href="${prefix}index.html#projects"${active==="work"?' aria-current="page"':""}>Projects</a> ]</div>
+<div>[ <a href="${prefix}index.html#projects"${active==="work"?' aria-current="page"':""}>Projects</a> ] [ <a href="${prefix}blog/"${active==="blog"?' aria-current="page"':""}>Blog</a> ]</div>
 <div>[ <a href="${prefix}about.html"${active==="about"?' aria-current="page"':""}>About</a> / <a href="${prefix}contact.html"${active==="contact"?' aria-current="page"':""}>Contact</a> ]</div>
 <div>${home?'<button class="play-hint" type="button" aria-label="Dismiss Playground hint" title="Dismiss" hidden>try it <span aria-hidden="true">--&gt;</span></button>':""}[ <a href="${prefix}playground.html"${active==="playground"?' aria-current="page"':""}>Playground</a> ]</div>
 <div>[ <a href="${email}">Email</a> ]</div>
@@ -83,7 +84,7 @@ ${bio}`,{home:true});
 ${p.secondImage?`<figure class="detail-figure secondary-figure"><div class="project-image ${e(p.slug)}"><img src="../${e(p.secondImage)}" alt="${e(p.secondAlt)}" loading="lazy" decoding="async"></div><figcaption>${e(p.secondCaption)}</figcaption></figure>`:""}
 <nav class="project-bottom" aria-label="More projects">${link("All projects","../index.html")}${link("Next: "+next.name,next.slug+".html")}</nav>`,{prefix:"../",active:"",type:"detail-page"});
  });
- return files;
+ return {...files, ...blogPages(posts, shell)};
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -99,7 +100,8 @@ for (const project of projects) {
   if (project.featured && (!project.image || !project.alt || !project.width || !project.height)) throw new Error('Featured project needs an image, alt text, and dimensions: ' + project.slug);
 }
 const playground = await readFile(resolve(root, 'playground.fragment.html'), 'utf8');
-const files = render(projects, playground);
+const posts = await readPosts(resolve(root, 'posts'));
+const files = render(projects, playground, posts);
 for (const [path, content] of Object.entries(files)) {
   await mkdir(dirname(resolve(root, path)), { recursive: true });
   await writeFile(resolve(root, path), content);

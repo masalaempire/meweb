@@ -7,7 +7,7 @@ const launcher = document.querySelector('.prompt-key');
 const base = document.querySelector('.name').href;
 const pages = new Map([
   ['home', 'index.html'], ['projects', 'projects.html'], ['about', 'about.html'],
-  ['contact', 'contact.html'], ['playground', 'playground.html']
+  ['contact', 'contact.html'], ['playground', 'playground.html'], ['blog', 'blog/']
 ]);
 const scenes = ['saturn','rain','ocean','reef','vinyl','image','camera'];
 const commands = [
