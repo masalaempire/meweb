@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bro it’s literally two circles</title>
+<meta name="description" content="Yesterday I made a menu bar app called Rings. It’s a circle inside another circle.">
+<meta name="theme-color" content="#f7f7f8">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../styles.css">
+<script type="module" src="../site.js"></script>
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="layout">
+<header class="masthead">
+<div><a class="name" href="../index.html">SimonLM / Simon Qian</a><button type="button" class="prompt-key" aria-label="Open terminal" aria-haspopup="dialog" hidden></button>
+<p>Apps, websites &amp; games.</p></div>
+<nav aria-label="Main navigation">
+<div>[ <a href="../index.html#projects">Projects</a> ] [ <a href="../blog/" aria-current="page">Blog</a> ]</div>
+<div>[ <a href="../about.html">About</a> / <a href="../contact.html">Contact</a> ]</div>
+<div>[ <a href="../playground.html">Playground</a> ]</div>
+<div>[ <a href="mailto:simonlm@simonlm.one">Email</a> ]</div>
+</nav>
+</header>
+<div class="document">
+<p>~*~ © 2026 Simon ~*~</p>
+<main id="main" class="blog-post" tabindex="-1"><article>
+<header><div class="byline"><a href="./">[ &lt; Blog ]</a> <time datetime="2026-11-17">17 November 2026</time></div>
+<h1>Bro it’s literally two circles</h1></header>
+<p>Yesterday I made a menu bar app called Rings. It’s a circle inside another circle.</p>
+<p>You click it and it checks two websites. If one responds, its ring turns green. Three seconds later it goes back to gray.</p>
+<p>That’s it. The settings are basically “which two websites?”</p>
+<p>I was being really picky about the spacing because the icon was taking up 28 points in my menu bar and the actual circle was only 18 points wide. Got that down to 18. Very happy with how little space my app was taking up.</p>
+<p>Then I looked at the energy usage in Activity Monitor.</p>
+<p>How is an app that does absolutely nothing until I click it using this much energy?</p>
+<p>There was a possible redraw loop in the code that handles the appearance of the icon. That’s been changed in 1.0.1. It builds, but I still need to compare the two versions and see if that actually fixed it.</p>
+<p>I spent all that time worrying about the wrong number.</p>
+</article>
+<nav class="post-nav" aria-label="Browse posts"><a href="lumo.html" aria-label="older: I taught Lumo to dance and then removed it" title="I taught Lumo to dance and then removed it">[ older ]</a><a href="./">[ all posts ]</a><a href="too-round.html" aria-label="newer: The hole was too round" title="The hole was too round">[ newer ]</a></nav></main>
+<footer class="footer"><p>~*~</p><a class="md" aria-label="GitHub" href="https://github.com/masalaempire">[GitHub](<u>https://github.com/masalaempire</u>)</a><br><a class="md" aria-label="Email" href="mailto:simonlm@simonlm.one">[Email](<u>mailto:simonlm@simonlm.one</u>)</a>
+<div class="robot-track" aria-hidden="true"><span class="walker">[o.o]<br> /|\<br><span class="feet"> / \</span></span></div>
+</footer>
+</div>
+</div>
+</body>
+</html>
