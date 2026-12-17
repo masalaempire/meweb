@@ -1,5 +1,25 @@
 [
   {
+    "slug": "goldwake",
+    "name": "Goldwake",
+    "category": "Browser game",
+    "status": "published",
+    "featured": true,
+    "url": "https://goldwakeseas.simonlm.one/",
+    "description": "Sail between islands and race rival crews to bank 10,000 gold.",
+    "image": "assets/goldwake.jpg",
+    "width": 1280,
+    "height": 720,
+    "alt": "The wheel of the Sundancer, with cannons on both sides and a marker pointing toward Sunstone.",
+    "caption": "On deck in a practice race, 294 metres from Sunstone.",
+    "intro": "A chest is only safe once you get it home.",
+    "paragraphs": [
+      "Stop near an island, swim ashore and dig for treasure. Carry the chest back to your ship and sail to your home beacon to bank the gold.",
+      "Rival crews can board your ship and steal loose chests. Do you head home with one or risk another stop?"
+    ],
+    "action": "Play Goldwake"
+  },
+  {
     "slug": "ontimely",
     "name": "OnTimely",
     "category": "macOS app",
