@@ -44,6 +44,29 @@
     "action": "Visit OnTimely"
   },
   {
+    "slug": "lyricall",
+    "name": "Lyricall",
+    "category": "macOS app",
+    "status": "published",
+    "featured": true,
+    "url": "https://github.com/masalaempire/Lyricall",
+    "description": "A floating lyrics bar that follows what’s playing on your Mac.",
+    "image": "assets/lyricall-compact.webp",
+    "width": 1040,
+    "height": 308,
+    "alt": "Lyricall’s blue and pink glass bar with the current lyric in bold and the next line underneath.",
+    "caption": "The colors come from the album cover.",
+    "intro": "Two lines of lyrics over whatever you’re doing.",
+    "paragraphs": [
+      "Lyricall follows Apple Music, Spotify and other players through Now Playing on macOS. It gets synced lyrics from LRCLIB.",
+      "Drag the bar anywhere on your screen. Lock it there and clicks go through to the window underneath."
+    ],
+    "secondImage": "assets/lyricall-compact-long.webp",
+    "secondAlt": "A wide amber lyrics bar with a long lyric on a single line.",
+    "secondCaption": "The bar stretches to fit a longer line, then shrinks back down.",
+    "action": "View on GitHub"
+  },
+  {
     "slug": "minedhelper",
     "name": "MinEDHelper",
     "category": "Web tool",
