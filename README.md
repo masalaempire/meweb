@@ -20,7 +20,7 @@ The generator resolves paths relative to itself, so it works from any directory.
 ## Writing a blog post
 
 1. Add `posts/YYYY-MM-DD-your-slug.md`. The date in the filename is the publication date. Keep the slug unique and use lowercase letters, numbers and hyphens.
-2. Start with `# Your title`, a blank line and a short opening paragraph. This paragraph doubles as the page description. To pin a post to the top of the archive, put `Pinned: true` directly under its title and remove that line from the previously pinned post.
+2. Start with `# Your title`, a blank line and a short opening paragraph. This paragraph doubles as the page description. To pin a post, put `Pinned: true` directly under its title. Pinned posts appear above the archive, oldest first. Remove that line to return a post to its month.
 3. Separate paragraphs with blank lines. The generator supports `## Subheadings`, inline code, Markdown links and fenced ASCII diagrams with an accessible description after the opening fence. Relative links start in `blog/`.
 4. Run `node scripts/build.mjs` and commit the Markdown along with the updated HTML in `blog/`. If you remove or rename a post, delete its old HTML too.
 

@@ -54,12 +54,12 @@ export async function readPosts(directory) {
     posts.push({slug, date, title, description, pinned: !!pin, body: paragraphs.map(block).join('\n'),
       interactive: paragraphs.some(p => p==='::record::' || p==='::catch::')});
   }
-  if (posts.filter(p=>p.pinned).length>1) throw Error('Only one blog post can be pinned');
   return posts.sort((a,b)=>b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
 function archive(posts) {
-  const pin = posts.find(p=>p.pinned);
+  // Keep the earliest essay on top without changing chronological post navigation.
+  const pins = posts.filter(p=>p.pinned).sort((a,b)=>a.date.localeCompare(b.date));
   const groups = new Map();
   for (const post of posts) {
     if (post.pinned) continue;
@@ -79,12 +79,14 @@ function archive(posts) {
   <div class="clock-line"><span></span><time></time></div>
   <div class="calendar-tools"><button type="button">[ all posts ]</button><span role="status"></span></div>
 </aside>
-${pin?`<section class="pin" data-date="${pin.date}">
+<div class="entries">
+${pins.map(pin=>`<section class="pin" data-date="${pin.date}">
 <h2><span aria-hidden="true">[*]</span> Pinned · ${time(pin.date)}</h2>
 <a href="${pin.slug}.html">${escape(pin.title)}</a>
 <p>${escape(pin.description)}</p>
-</section>`:''}
+</section>`).join('\n')}
 <div class="months">${months.join('\n')}</div>
+</div>
 </div>`;
 }
 
