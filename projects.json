@@ -7,17 +7,63 @@
     "featured": true,
     "url": "https://goldwakeseas.simonlm.one/",
     "description": "Sail between islands and race rival crews to bank 10,000 gold.",
-    "image": "assets/goldwake.jpg",
+    "image": "assets/goldwake-harbor.jpg",
     "width": 1280,
     "height": 720,
-    "alt": "The wheel of the Sundancer, with cannons on both sides and a marker pointing toward Sunstone.",
-    "caption": "On deck in a practice race, 294 metres from Sunstone.",
+    "alt": "Goldwake's harbor menu, with a red-sailed pirate ship beside a tropical island.",
+    "caption": "The harbor, where the sea race and FPS modes begin.",
     "intro": "A chest is only safe once you get it home.",
     "paragraphs": [
-      "Stop near an island, swim ashore and dig for treasure. Carry the chest back to your ship and sail to your home beacon to bank the gold.",
-      "Rival crews can board your ship and steal loose chests. Do you head home with one or risk another stop?"
+      "Stop near an island, swim ashore and dig for treasure. Bring chests back to your ship and race rival crews to bank 30,000 gold, or have the most banked after 40 minutes.",
+      "Rival crews can board your ship and steal loose chests. Do you head home with one or risk another stop?",
+      "The FPS arena now includes round elimination, bomb defusal and timed parkour. A cosmetic locker lets players browse weapon finishes and crates."
     ],
-    "action": "Play Goldwake"
+    "action": "Play Goldwake",
+    "gallery": [
+      {
+        "image": "assets/goldwake-sailing.jpg",
+        "alt": "A pirate crew on deck with cannons, a wheel and the Goldheart island marker.",
+        "caption": "Pirate Gold Race · On deck with a crew in a practice race.",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "image": "assets/goldwake-fps-play.jpg",
+        "alt": "First-person view of Breakwater's colorful harbor market during an elimination warm-up.",
+        "caption": "Breakwater · Round elimination warm-up.",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "image": "assets/goldwake-bomb-defusal.jpg",
+        "alt": "The bomb defusal mode selector overlooking the industrial Foundry map.",
+        "caption": "Foundry · Bomb defusal mode.",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "image": "assets/goldwake-parkour-play.jpg",
+        "alt": "First-person view of Highwater's numbered platforms over turquoise water.",
+        "caption": "Highwater · Timed parkour course.",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "image": "assets/goldwake-skins.jpg",
+        "alt": "The weapon shop showing illustrated finishes and a rotatable Kingfisher preview.",
+        "caption": "Weapon shop · Browse finishes and inspect them in 3D.",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "image": "assets/goldwake-crates.jpg",
+        "alt": "The crate gallery with colorful collection chests and listed drop odds.",
+        "caption": "Crate gallery · Collections, rarity odds and 3D previews.",
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "detailDescription": "Race rival pirate crews for treasure, play round-based FPS matches, or take on a parkour course."
   },
   {
     "slug": "ontimely",

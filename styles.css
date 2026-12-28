@@ -80,6 +80,16 @@ li::before { content: "- "; white-space: pre; margin-left: -2ch; }
 .project-image img { display: block; width: 100%; height: auto; }
 .lumo img { max-width: 240px; }
 figcaption { margin-top: .5rem; }
+.project-gallery { margin-top: var(--line); }
+.gallery-grid { display: grid; gap: calc(2 * var(--line)); }
+.gallery-grid img { display: block; width: 100%; height: auto; }
+.gallery-grid a { display: block; }
+@media (min-width: 58rem) {
+  .detail-page:has(.project-gallery) { grid-template-rows: auto auto 1fr auto auto; }
+  .detail-page:has(.project-gallery) .project-gallery { grid-column: 1 / -1; grid-row: 4; }
+  .detail-page:has(.project-gallery) .project-bottom { grid-row: 5; }
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .project-notes h2 { text-transform: none; }
 
 @media (max-width: 32rem) {
