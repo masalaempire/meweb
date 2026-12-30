@@ -139,6 +139,7 @@ function unlock() {
 // Prepare the graph before the pointer enters. If autoplay is blocked,
 // resume on the first gesture without requiring a shape change.
 function enableSound(e) {
+  if (e.target.closest?.('.entrance')) return;
   if (e.isTrusted && e.target !== mute && audio?.state !== 'running') unlock();
 }
 for (const event of ['pointerdown', 'pointerup', 'keydown', 'click']) {
@@ -253,8 +254,13 @@ function quiet() {
 }
 window.addEventListener('blur', quiet);
 
+// Closing the entrance can put the canvas under a stationary pointer.
+// Wait for a real movement before playing the first hover note.
+let waitForMotion = !!document.querySelector('.entrance[open]');
 function pointAt(e) {
   if (e.pointerType === 'touch' || drag) return;
+  if (waitForMotion && e.type === 'pointerenter') return;
+  waitForMotion = false;
   const entering = !cursor.active;
   const oldX = cursor.x, oldY = cursor.y;
   const rect = canvas.getBoundingClientRect();

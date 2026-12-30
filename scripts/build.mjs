@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { readPosts, blogPages } from './blog.mjs';
 
-function render(projects, playground, posts) {
+function render(projects, playground, posts, entrance) {
  const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const featured=projects.filter(p=>p.featured);
  const socials=[["GitHub","https://github.com/masalaempire","@masalaempire"],["YouTube","https://www.youtube.com/@SimonLMLD","@SimonLMLD"],["Instagram","https://www.instagram.com/simonlm0608","@simonlm0608"],["X / Twitter","https://x.com/laomengsi","@laomengsi"],["Reddit","https://www.reddit.com/user/SimonLMLD/","u/SimonLMLD"],["Inara","https://simonlm.space","CMDR SimonLM"]];
@@ -21,12 +21,16 @@ function render(projects, playground, posts) {
 <meta name="description" content="${e(description)}">
 <meta name="theme-color" content="#f7f7f8">
 <link rel="icon" href="${prefix}favicon.ico">
-<link rel="stylesheet" href="${prefix}styles.css">
+<link rel="stylesheet" href="${prefix}styles.css">${home?`
+<style>
+${entrance.css}</style>`:""}
 <script type="module" src="${prefix}site.js"></script>${css?`
 <link rel="stylesheet" href="${css}.css">`:""}${art?`
 <script type="module" src="${art}.js"></script>`:""}
 </head>
-<body>
+<body>${home?`
+<script>
+${entrance.js}</script>`:""}
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="layout">
 <header class="masthead">
@@ -101,7 +105,12 @@ for (const project of projects) {
 }
 const playground = await readFile(resolve(root, 'playground.fragment.html'), 'utf8');
 const posts = await readPosts(resolve(root, 'posts'));
-const files = render(projects, playground, posts);
+// Open the optional greeting before first paint without a blocking script request.
+const entrance = {
+  css: await readFile(resolve(root, 'entrance.css'), 'utf8'),
+  js: await readFile(resolve(root, 'entrance.js'), 'utf8')
+};
+const files = render(projects, playground, posts, entrance);
 for (const [path, content] of Object.entries(files)) {
   await mkdir(dirname(resolve(root, path)), { recursive: true });
   await writeFile(resolve(root, path), content);

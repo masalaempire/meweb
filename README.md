@@ -6,6 +6,12 @@ A static portfolio. The homepage is the project gallery; the index lists all wor
 
 Serve the repository root. No installation, build step, external fonts, or browser JavaScript is required. Existing `index.html`, `projects.html`, `about.html`, and `contact.html` URLs remain available.
 
+## Editing the homepage entrance
+
+Add an object to `variations` in `entrance.js`. Give it a unique `id`, a `prompt`, and one or more `[button, reply]` pairs in `answers`. Use `\n` in a reply to reveal a second line after a short pause. Every answer leads to the homepage.
+
+Run `node scripts/build.mjs` and include the generated `index.html` with your changes. The build embeds `entrance.css` and `entrance.js` only on the homepage. To see a fresh draw, open the site root in a new private session. The entrance records the visit in `sessionStorage` as soon as the homepage opens, so even a mid-question refresh skips it. Links with a fragment such as `/#projects` go straight to their target.
+
 ## Editing projects
 
 Project content lives in `projects.json`. The order in that file controls the gallery and index.
