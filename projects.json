@@ -114,6 +114,31 @@
     "action": "Visit Lyricall"
   },
   {
+    "slug": "foldy",
+    "name": "Foldy",
+    "category": "macOS app",
+    "status": "published",
+    "featured": true,
+    "url": "https://foldy.simonlm.one/",
+    "source": "https://github.com/masalaempire/foldy",
+    "description": "An origami app that turns your MacBook lid into a tool for folding paper.",
+    "image": "assets/foldy-lid.webp",
+    "width": 1440,
+    "height": 1152,
+    "alt": "A MacBook displaying a virtual sheet of paper with a folded corner and a live hinge angle readout.",
+    "caption": "The paper bends as the MacBook lid moves.",
+    "intro": "What if closing your laptop could fold a piece of paper?",
+    "paragraphs": [
+      "Foldy uses the lid angle sensor in compatible MacBooks. Draw a crease with the mouse, lower the lid to fold along it, then open the screen again when the fold is set.",
+      "Rotate the paper in 3D, fold a flap or a stack of layers, unfold and reuse old creases, or draw directly on your paper with a virtual marker. A 12-step tour shows you how to make a paper airplane.",
+      "I wanted to see what happens when a physical part of a computer becomes part of the interface. The app reads the sensor locally and saves your sheets on your Mac."
+    ],
+    "secondImage": "assets/foldy-airplane.webp",
+    "secondAlt": "A partly folded sheet in Foldy's guided paper airplane tour, with a blue dotted crease and step instructions.",
+    "secondCaption": "The paper airplane tour guides each crease, but the lid makes the fold.",
+    "action": "Visit Foldy"
+  },
+  {
     "slug": "minedhelper",
     "name": "MinEDHelper",
     "category": "Web tool",
